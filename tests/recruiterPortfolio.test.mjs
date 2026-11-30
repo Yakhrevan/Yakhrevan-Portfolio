@@ -58,7 +58,7 @@ test('original hero elements and full-sized project cards return without hiding 
   assert.match(hero, /Build\./);
   assert.match(hero, /Repeat\./);
   assert.match(hero, /<FloatingSkills \/>/);
-  assert.match(hero, /aspect-square w-\[86%\].*rounded-\[1\.6rem\]/);
+  assert.match(hero, /aspect-square w-\[86%\].*rounded-\[1rem\]/);
   assert.doesNotMatch(hero, /<FloatingSkills mode=/);
   const skills = source('src/components/FloatingSkills.tsx');
   for (const tech of ['ROS 2', 'React Native', 'Arduino', 'SolidWorks', 'STM32', 'C++', 'Raspberry Pi', 'Python', 'OpenCV', 'Docker', 'Linux', 'Git']) {
@@ -84,9 +84,9 @@ test('V7 mobile-first layout keeps every original element while avoiding tablet 
   const skills = source('src/sections/Skills.tsx');
   const css = source('src/index.css');
 
-  assert.match(css, /max-w-\[1920px\].*px-5 sm:px-8 lg:px-12 xl:px-20/);
-  assert.match(hero, /text-\[clamp\(2\.05rem,9\.5vw,2\.8rem\)\]/);
-  assert.match(hero, /xl:grid-cols-\[minmax\(0,1\.14fr\)_minmax\(380px,\.86fr\)\]/);
+  assert.match(css, /max-w-\[1280px\].*px-5 sm:px-8 lg:px-10 xl:px-12/);
+  assert.match(hero, /text-\[clamp\(2\.05rem,7vw,2\.8rem\)\]/);
+  assert.match(hero, /xl:grid-cols-\[minmax\(0,1\.08fr\)_minmax\(330px,\.92fr\)\]/);
   assert.match(hero, /btn-primary w-full justify-center sm:w-auto/);
   assert.match(hero, /btn-ghost w-full justify-center sm:w-auto/);
   assert.match(navbar, /xl:flex/);
@@ -97,6 +97,21 @@ test('V7 mobile-first layout keeps every original element while avoiding tablet 
   assert.match(projects, /md:grid-cols-2 xl:grid-cols-3/);
   assert.match(skills, /xl:flex-row/);
   assert.match(skills, /aria-pressed=\{activeCategory === cat\}/);
+});
+
+test('refined original uses a concise portfolio hero and keeps full project evidence available', () => {
+  const hero = source('src/sections/Hero.tsx');
+  const projects = source('src/sections/Projects.tsx');
+  assert.match(hero, /Building practical/);
+  assert.match(hero, /robotics/);
+  assert.match(hero, /embedded systems/);
+  assert.match(hero, /Explore Projects/);
+  assert.match(hero, /About my engineering demos/);
+  assert.match(projects, /Selected Projects/);
+  assert.match(projects, /Engineering details &amp; test evidence/);
+  assert.match(projects, /More Projects/);
+  assert.match(projects, /otherProjects\.map/);
+  assert.match(projects, /Live demo \+ case study/);
 });
 
 test('V7 card reveals and navigation respect reduced motion without removing old cards', () => {
