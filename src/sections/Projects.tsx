@@ -99,7 +99,7 @@ export function Projects({ onProjectClick }: ProjectsProps) {
                     <button
                       type="button"
                       onClick={() => onProjectClick?.(project)}
-                      className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-brand-blue px-4 py-2 text-[13px] font-bold text-white transition-colors hover:bg-brand-blue-dark"
+                      className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-brand-blue px-4 py-2 text-[13px] font-bold text-white transition-colors hover:bg-brand-blue-dark"
                     >
                       Live demo + case study <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -109,11 +109,11 @@ export function Projects({ onProjectClick }: ProjectsProps) {
                       aria-controls="featured-preview"
                       aria-expanded={activePreview === item.id}
                       onClick={() => setActivePreview(activePreview === item.id ? null : item.id)}
-                      className="mt-2 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-brand-blue/20 bg-white px-4 py-2 text-[13px] font-bold text-brand-blue transition-colors hover:border-brand-blue hover:bg-brand-sky-light"
+                      className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-brand-blue/20 bg-white px-4 py-2 text-[13px] font-bold text-brand-blue transition-colors hover:border-brand-blue hover:bg-brand-sky-light"
                     >
                       <ScanEye className="h-4 w-4" aria-hidden="true" /> {activePreview === item.id ? 'Hide project preview' : 'Preview project evidence'}
                     </button>
-                    <a href={item.source} target="_blank" rel="noreferrer" className="mt-2 inline-flex w-full items-center justify-center gap-1.5 py-1 text-xs font-bold text-brand-blue hover:underline">
+                    <a href={item.source} target="_blank" rel="noreferrer" className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-1.5 py-2 text-xs font-bold text-brand-blue hover:underline">
                       <Code2 className="h-3.5 w-3.5" aria-hidden="true" /> Review source <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </a>
                   </div>

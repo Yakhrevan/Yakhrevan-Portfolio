@@ -114,6 +114,20 @@ test('refined original uses a concise portfolio hero and keeps full project evid
   assert.match(projects, /Live demo \+ case study/);
 });
 
+test('mobile navigation retains deep links and featured actions meet touch-target sizing', () => {
+  const navbar = source('src/components/Navbar.tsx');
+  const projects = source('src/sections/Projects.tsx');
+  const skills = source('src/sections/Skills.tsx');
+  assert.match(navbar, /url\.hash = id/);
+  assert.match(navbar, /window\.history\.replaceState/);
+  assert.match(navbar, /aria-current=\{active === id \? 'location' : undefined\}/);
+  assert.match(navbar, /menuButtonRef\.current\?\.focus\(\)/);
+  assert.match(projects, /min-h-11 w-full items-center justify-center/g);
+  assert.match(projects, /min-h-11 w-full items-center justify-center gap-1\.5 py-2/);
+  assert.match(skills, /simpleicons\.org\/ros\/91B7FF/);
+  assert.match(skills, /simpleicons\.org\/stmicroelectronics\/7DC7FF/);
+});
+
 test('V7 card reveals and navigation respect reduced motion without removing old cards', () => {
   const hero = source('src/sections/Hero.tsx');
   const navbar = source('src/components/Navbar.tsx');

@@ -1,5 +1,13 @@
 # Refined Original — design QA
 
+## 2026-12-01 usability follow-up
+
+- Mobile/tablet navigation retains section deep-link hashes and announces the current section to assistive technology. Escape closes the mobile menu and restores keyboard focus to its trigger.
+- The three featured cards now use at least 44px-high primary, preview and source-link touch targets. Existing card content and demo routes are unchanged.
+- Dark-panel ROS and STM32/MAVROS brand icons use brighter colors for better visual distinction, in addition to the verified CDN-error fallback.
+- TypeScript check, production build and **44/44 automated checks** passed (12 portfolio, 8 PickBot V6, 10 Navigation, 9 Control, 5 PickBot motion).
+- **Verification boundary:** these are source/automated checks; a genuine 390px mobile and 834px tablet browser screenshot, mobile menu interaction and visual overflow audit remain pending because the available local Chromium executable is missing. No complete responsive acceptance is claimed.
+
 ## Evidence and state
 
 - **Source visual truth:** `/workspace/scratch/9299bd7b08f2/generated_images/exec-dde83f4e-4f21-4c53-8aec-41fc91c515ad.png` (selected third concept, generated 2026-11-30).

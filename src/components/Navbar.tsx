@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 
@@ -16,6 +16,7 @@ export function Navbar() {
   const [active, setActive] = useState<string>('home');
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const onScroll = () => {
@@ -35,7 +36,10 @@ export function Navbar() {
   useEffect(() => {
     if (!open) return;
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
+      if (event.key === 'Escape') {
+        setOpen(false);
+        menuButtonRef.current?.focus();
+      }
     };
     window.addEventListener('keydown', closeOnEscape);
     return () => window.removeEventListener('keydown', closeOnEscape);
@@ -43,8 +47,12 @@ export function Navbar() {
 
   const handleNavClick = (id: string) => {
     setOpen(false);
+    setActive(id);
     const el = document.getElementById(id);
     if (el) {
+      const url = new URL(window.location.href);
+      url.hash = id;
+      window.history.replaceState(window.history.state, '', url);
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
     }
@@ -79,6 +87,7 @@ export function Navbar() {
               key={id}
               href={`#${id}`}
               onClick={(e) => { e.preventDefault(); handleNavClick(id); }}
+              aria-current={active === id ? 'location' : undefined}
               className={`relative px-3.5 py-2 text-[13px] font-semibold rounded-lg transition-colors duration-200 ${
                 active === id
                   ? 'text-brand-blue'
@@ -107,6 +116,7 @@ export function Navbar() {
             Let's Connect
           </a>
           <button
+            ref={menuButtonRef}
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-slate-100 xl:hidden"
             onClick={() => setOpen(!open)}
             aria-label={open ? 'Close menu' : 'Open menu'}
@@ -135,6 +145,7 @@ export function Navbar() {
                   key={id}
                   href={`#${id}`}
                   onClick={(e) => { e.preventDefault(); handleNavClick(id); }}
+                  aria-current={active === id ? 'location' : undefined}
                   className={`flex min-h-11 items-center rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors ${
                     active === id
                       ? 'text-brand-blue bg-brand-sky-light'

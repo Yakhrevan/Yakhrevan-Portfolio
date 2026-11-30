@@ -8,7 +8,7 @@ const getIconUrl = (name: string) => {
   if (n.includes('c++')) return 'https://cdn.simpleicons.org/cplusplus/00599C';
   if (n.includes('python')) return 'https://cdn.simpleicons.org/python/3776AB';
   if (n.includes('java')) return 'https://cdn.simpleicons.org/java/007396';
-  if (n.includes('ros')) return 'https://cdn.simpleicons.org/ros/22314E';
+  if (n.includes('ros')) return 'https://cdn.simpleicons.org/ros/91B7FF';
   if (n.includes('html')) return 'https://cdn.simpleicons.org/html5/E34F26';
   if (n.includes('react')) return 'https://cdn.simpleicons.org/react/61DAFB';
   if (n.includes('docker')) return 'https://cdn.simpleicons.org/docker/2496ED';
@@ -21,7 +21,7 @@ const getIconUrl = (name: string) => {
   if (n.includes('linux')) return 'https://cdn.simpleicons.org/linux/FCC624';
   if (n.includes('autocad')) return 'https://cdn.simpleicons.org/autodesk/0696D7';
   if (n.includes('esp')) return 'https://cdn.simpleicons.org/espressif/E7352C';
-  if (n.includes('stm32')) return 'https://cdn.simpleicons.org/stmicroelectronics/03234B';
+  if (n.includes('stm32')) return 'https://cdn.simpleicons.org/stmicroelectronics/7DC7FF';
   if (n.includes('can') || n.includes('uart') || n.includes('i2c')) return 'https://cdn.simpleicons.org/microchip/E42528';
   return null;
 }
