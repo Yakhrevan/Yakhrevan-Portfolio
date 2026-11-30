@@ -6,5 +6,5 @@ export default defineConfig(({ command }) => ({
   base: command === 'build' ? '/Yakhrevan-Portfolio/' : '/',
   plugins: [react()],
   resolve: { alias: { '@': path.resolve(__dirname, './src') } },
-  server: { port: 3000, host: true },
+  server: { port: 3000, host: true, allowedHosts: ['terminal.local'] },
 }));

@@ -24,7 +24,7 @@
 
 @layer components {
   .container-x {
-    @apply w-full max-w-[1920px] mx-auto px-5 sm:px-8 lg:px-12 xl:px-20 2xl:px-24;
+    @apply w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10 xl:px-12;
   }
   .eyebrow {
     @apply inline-flex items-center gap-2 text-[11px] font-bold tracking-[0.2em] uppercase text-brand-blue;
@@ -40,10 +40,10 @@
     @apply bg-white rounded-2xl border border-slate-100 shadow-card;
   }
   .btn-primary {
-    @apply inline-flex min-h-11 items-center gap-2 px-6 py-3 rounded-xl bg-brand-blue text-white text-sm font-bold shadow-glow hover:bg-brand-blue-dark hover:-translate-y-0.5 transition-all duration-200;
+    @apply inline-flex min-h-11 items-center gap-2 px-5 py-3 rounded-lg bg-brand-blue text-white text-sm font-bold shadow-[0_5px_14px_-6px_rgba(37,99,235,.45)] hover:bg-brand-blue-dark transition-colors duration-200;
   }
   .btn-ghost {
-    @apply inline-flex min-h-11 items-center gap-2 px-6 py-3 rounded-xl bg-white border border-blue-100 text-brand-blue text-sm font-bold hover:bg-brand-bg hover:-translate-y-0.5 transition-all duration-200;
+    @apply inline-flex min-h-11 items-center gap-2 px-5 py-3 rounded-lg bg-white border border-blue-100 text-brand-blue text-sm font-bold hover:bg-brand-bg transition-colors duration-200;
   }
   .glass-panel {
     @apply bg-white/85 backdrop-blur-xl;
@@ -58,10 +58,7 @@
 
 /* Hero background */
 .bg-hero {
-  background:
-    radial-gradient(60% 50% at 80% 30%, rgba(56,189,248,.18), transparent 70%),
-    radial-gradient(40% 40% at 10% 90%, rgba(37,99,235,.06), transparent 70%),
-    #fff;
+  background: linear-gradient(100deg, #fff 0%, #fff 52%, #f8fbff 100%);
 }
 
 /* Dot grid pattern */
