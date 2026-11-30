@@ -13,7 +13,9 @@
 ## Verified checks
 
 - `npm run build`: passed (TypeScript + production Vite build).
-- `node --experimental-strip-types --test tests/*.mjs`: 43/43 passed before the final compact-hero spacing adjustment; rerun before publication.
+- `npm run lint`: passed (TypeScript no-emit check).
+- `node --experimental-strip-types --test tests/*.mjs`: **43/43 passed after the final compact-hero spacing adjustment**.
+- GitHub PR validation: **passed** ([Actions run 46479559194](https://github.com/Yakhrevan/Yakhrevan-Portfolio/actions/runs/46479559194)), including type-check, 43 tests and production build.
 - Source inspection: retained the original real profile image, CV PDF, skippable intro, full-home floating technology icons, motto image, three featured demos and five other projects, case-study/evidence panels and downstream sections.
 - Actual primary browser interactions (CV link, project navigation, case-study modal, mobile hamburger, simulation): **not yet browser-verified** against this revision.
 - Browser console: **not checked** against this revision.
