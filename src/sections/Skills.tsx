@@ -28,15 +28,36 @@ const getIconUrl = (name: string) => {
 
 const getGenericIcon = (name: string) => {
   const n = name.toLowerCase();
-  if (n.includes('design') || n.includes('cad')) return <PenTool className="w-8 h-8 text-brand-orange" />;
-  if (n.includes('code') || n.includes('c') || n.includes('script')) return <Code2 className="w-8 h-8 text-brand-blue" />;
-  if (n.includes('web') || n.includes('app')) return <Layout className="w-8 h-8 text-brand-sky" />;
-  if (n.includes('hardware') || n.includes('embedded')) return <Cpu className="w-8 h-8 text-slate-700" />;
+  if (n.includes('can') || n.includes('uart') || n.includes('i2c') || n.includes('spi') || n.includes('controller')) return <Cpu className="w-8 h-8 text-cyan-300" />;
+  if (n.includes('design') || n.includes('cad')) return <PenTool className="w-8 h-8 text-orange-300" />;
+  if (n.includes('code') || n.includes('script')) return <Code2 className="w-8 h-8 text-blue-300" />;
+  if (n.includes('web') || n.includes('app')) return <Layout className="w-8 h-8 text-sky-300" />;
+  if (n.includes('hardware') || n.includes('embedded')) return <Cpu className="w-8 h-8 text-slate-200" />;
   if (n.includes('database')) return <Database className="w-8 h-8 text-emerald-500" />;
   if (n.includes('cloud')) return <Cloud className="w-8 h-8 text-sky-400" />;
-  if (n.includes('nav') || n.includes('slam') || n.includes('map')) return <Map className="w-8 h-8 text-emerald-400" />;
-  if (n.includes('cv') || n.includes('vision')) return <Activity className="w-8 h-8 text-purple-400" />;
-  return <Activity className="w-8 h-8 text-brand-navy" />;
+  if (n.includes('nav') || n.includes('slam') || n.includes('map')) return <Map className="w-8 h-8 text-emerald-300" />;
+  if (n.includes('cv') || n.includes('vision')) return <Activity className="w-8 h-8 text-purple-300" />;
+  return <Activity className="w-8 h-8 text-sky-300" />;
+}
+
+function SkillIcon({ name }: { name: string }) {
+  const [imageFailed, setImageFailed] = useState(false);
+  const iconUrl = getIconUrl(name);
+
+  // External icon CDNs can fail or retire an icon. Keep every skill legible.
+  if (!iconUrl || imageFailed) return getGenericIcon(name);
+
+  return (
+    <img
+      src={iconUrl}
+      alt=""
+      aria-hidden="true"
+      loading="lazy"
+      decoding="async"
+      onError={() => setImageFailed(true)}
+      className="w-8 h-8 object-contain"
+    />
+  );
 }
 
 export function Skills() {
@@ -96,7 +117,6 @@ export function Skills() {
           <motion.div layout className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-4 pt-6">
             <AnimatePresence mode="popLayout">
               {filteredSkills.map((skill, idx) => {
-                const iconUrl = getIconUrl(skill.name);
                 return (
                   <motion.div
                     layout
@@ -108,11 +128,7 @@ export function Skills() {
                     className="group relative min-h-[132px] overflow-hidden rounded-2xl border border-slate-700/80 bg-[#101827] p-4 flex flex-col items-center justify-center gap-3 shadow-[0_8px_28px_-18px_rgba(15,23,42,0.7)] hover:shadow-[0_18px_45px_-20px_rgba(37,99,235,0.7)] hover:-translate-y-1 hover:border-blue-400/70 hover:bg-[#13213A] transition-all duration-300 cursor-default"
                   >
                     <div className="w-12 h-12 rounded-xl border border-blue-400/20 bg-blue-500/10 flex items-center justify-center group-hover:scale-110 group-hover:bg-blue-500/20 transition-transform duration-300">
-                      {iconUrl ? (
-                        <img src={iconUrl} alt={skill.name} loading="lazy" decoding="async" className="w-8 h-8 object-contain" />
-                      ) : (
-                        getGenericIcon(skill.name)
-                      )}
+                      <SkillIcon name={skill.name} />
                     </div>
                     <span className="text-[13px] font-bold text-slate-100 text-center leading-tight">
                       {skill.name}
