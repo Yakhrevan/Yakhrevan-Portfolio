@@ -94,9 +94,21 @@ test('V7 mobile-first layout keeps every original element while avoiding tablet 
   assert.match(navbar, /aria-controls="mobile-navigation"/);
   assert.match(navbar, /max-h-\[calc\(100dvh-4rem\)\]/);
   assert.match(navbar, /event\.key === 'Escape'/);
-  assert.match(projects, /md:grid-cols-2 xl:grid-cols-3/);
+  assert.match(projects, /mt-8 grid items-stretch gap-5 lg:grid-cols-2/);
   assert.match(skills, /xl:flex-row/);
   assert.match(skills, /aria-pressed=\{activeCategory === cat\}/);
+});
+
+test('professional redesign has a visually dominant PickBot showcase without removing content', () => {
+  const hero = source('src/sections/Hero.tsx');
+  const projects = source('src/sections/Projects.tsx');
+  assert.match(hero, /max-w-\[360px\].*rounded-\[1rem\]|rounded-\[1rem\].*max-w-\[360px\]/);
+  assert.match(hero, /border-l-2 border-brand-blue\/15/);
+  assert.match(projects, /index === 0 \? 'border-brand-blue\/30 lg:col-span-2 lg:grid/);
+  assert.match(projects, /index === 0 \? 'relative h-56/);
+  assert.match(projects, /index === 0 \? 'text-2xl sm:text-3xl'/);
+  assert.match(projects, /otherProjects\.map/);
+  assert.match(projects, /<FeaturedProjectPreview/);
 });
 
 test('refined original uses a concise portfolio hero and keeps full project evidence available', () => {
