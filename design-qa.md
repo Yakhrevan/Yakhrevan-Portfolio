@@ -28,7 +28,7 @@
 - **Robot Control Center:** live P2 route opened; dispatch started JOB-101, robot position and log updated; simulated E-stop latched, zeroed velocity and required an explicit reset. Reset left the system **operator-paused**, with no automatic restart.
 - **PickBot:** live V6 route opened; virtual `Close & grasp → Lift → Move to drop bay → Lower → Release` completed with support-plane release feedback. Mecanum tab displayed FL/FR/RL/RR RPM and trajectory controls. Full 3D rendering was **not verified** because the cloud browser reported WebGL unavailable and showed the intended static fallback.
 - **CV:** the original `Yakhrevan_S_Resume.pdf` link remains exposed in the homepage and recruiter briefs, and its URL opened in the browser; the browser's PDF viewer stayed blank, so rendered PDF contents were **not** visually verified in this session. The repository test validates a non-placeholder PDF file.
-- **Visual issue found and addressed:** some skill-icon CDN images showed as broken in the cloud browser. Added a local Lucide fallback on image load error and increased dark-card fallback contrast; TypeScript, production build and all 43 tests passed. Post-deployment live visual confirmation of the fix is still required.
+- **Visual issue found and addressed:** some skill-icon CDN images showed as broken in the cloud browser. Added a local Lucide fallback on image load error and increased dark-card fallback contrast; TypeScript, production build and all 43 tests passed. A fresh live browser visit confirmed that Java, CAN/UART and I2C/SPI now display readable fallback icons.
 
 ## Historical local-preview blocker
 
@@ -44,10 +44,9 @@
 
 ## Next acceptance steps
 
-1. Inspect the latest icon-fallback deployment in a live browser and confirm no broken skill image icons remain.
-2. Capture the homepage at 1440 × 1024 after intro and compare with the selected concept at matched density.
-3. Capture mobile at ~390px and tablet at ~834px; test navigation, card toggles, overflow and accessibility.
-4. Open the PDF in a viewer that supports PDF rendering, inspect a WebGL-capable PickBot 3D session and the remaining secondary project detail buttons, then check the browser console.
-5. Repeat the screenshots and update this report to `passed` only when these unverified cases are covered.
+1. Capture the homepage at 1440 × 1024 after intro and compare with the selected concept at matched density.
+2. Capture mobile at ~390px and tablet at ~834px; test navigation, card toggles, overflow and accessibility.
+3. Open the PDF in a viewer that supports PDF rendering, inspect a WebGL-capable PickBot 3D session and the remaining secondary project detail buttons, then check the browser console.
+4. Repeat the screenshots and update this report to `passed` only when these unverified cases are covered.
 
 **final result: partial — deployed desktop QA and featured simulation interactions passed; mobile/tablet, PDF render, WebGL and console checks remain unverified.**
