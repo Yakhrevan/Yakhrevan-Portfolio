@@ -15,6 +15,16 @@ An interactive portfolio for **Yakhrevan, a Junior Robotics Engineer with a Mech
 **Live website:** https://yakhrevan.github.io/Yakhrevan-Portfolio/  
 **Source repository:** https://github.com/Yakhrevan/Yakhrevan-Portfolio
 
+### Review the engineering work in 30 seconds
+
+| Interactive demonstration | Proof you can inspect | What it does **not** prove |
+| --- | --- | --- |
+| [PickBot — four-wheel mobile manipulation](https://yakhrevan.github.io/Yakhrevan-Portfolio/?project=pickbot) | [Kinematics and drive tests](tests/pickbot-v6.test.mjs) · [Evidence index](docs/ENGINEERING_CASE_STUDIES.md) | Physical calibration, payload performance or a real hardware grasp |
+| [Autonomous Navigation P6](https://yakhrevan.github.io/Yakhrevan-Portfolio/?project=navigation-lab) | [Deterministic planning tests](tests/navigationCore.test.mjs) · live run/JSON export | A running ROS 2/Nav2 stack or collision-safe physical robot |
+| [Robot Control Center P2](https://yakhrevan.github.io/Yakhrevan-Portfolio/?project=robot-control-center) | [Task and E-stop state tests](tests/controlCore.test.mjs) · live run/JSON export | Certified safety circuitry or real robot telemetry |
+
+For an evidence-first walkthrough, see the [recruiter verification guide](docs/RECRUITER_VERIFICATION.md). The images for P2/P6 are labeled interface illustrations, **not** recorded runtime screenshots.
+
 ---
 
 ## Overview
