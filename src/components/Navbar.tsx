@@ -9,6 +9,7 @@ export const NAV_ITEMS = [
   { id: 'skills', label: 'Skills' },
   { id: 'experience', label: 'Experience' },
   { id: 'lab', label: 'Robot Lab' },
+  { id: 'can-lab', label: 'CAN Lab' },
   { id: 'contact', label: 'Contact' },
 ] as const;
 
@@ -88,7 +89,7 @@ export function Navbar() {
               href={`#${id}`}
               onClick={(e) => { e.preventDefault(); handleNavClick(id); }}
               aria-current={active === id ? 'location' : undefined}
-              className={`relative px-3.5 py-2 text-[13px] font-semibold rounded-lg transition-colors duration-200 ${
+              className={`relative px-2.5 py-2 text-[13px] font-semibold rounded-lg transition-colors duration-200 ${
                 active === id
                   ? 'text-brand-blue'
                   : 'text-brand-navy/70 hover:text-brand-blue hover:bg-brand-bg'
