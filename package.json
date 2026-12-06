@@ -12,7 +12,8 @@
     "test:nav": "node --experimental-strip-types --test tests/navigationCore.test.mjs",
     "test:control": "node --experimental-strip-types --test tests/controlCore.test.mjs",
     "test:portfolio": "node --test tests/recruiterPortfolio.test.mjs",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:can-transmission": "node --experimental-strip-types --test tests/canTransmission.test.mjs"
   },
   "dependencies": {
     "framer-motion": "^11.0.8",
