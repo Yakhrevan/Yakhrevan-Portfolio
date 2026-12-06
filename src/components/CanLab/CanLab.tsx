@@ -22,7 +22,7 @@ export function CanLab(){
  const [remote,setRemote]=useState(false),[peerRemote,setPeerRemote]=useState(false),[payload,setPayload]=useState('01 02 00 FF'),[dlc,setDlc]=useState(4);
  const [ack,setAck]=useState(true),[bitrate,setBitrate]=useState(500),[step,setStep]=useState(0),[playing,setPlaying]=useState(false);
  const [fdDlc,setFdDlc]=useState(15),[brs,setBrs]=useState(true),[dataRate,setDataRate]=useState(2000);
- const [term,setTerm]=useState(2),[selected,setSelected]=useState('SOF');
+ const [term,setTerm]=useState(2),[selected,setSelected]=useState('SOF'),[arbStep,setArbStep]=useState(0);
  const calculation=useMemo(()=>{
    try{
     const a=parse(id,extended,remote,payload,dlc),b=parse(peer,peerExtended,peerRemote,'',0);
@@ -31,9 +31,10 @@ export function CanLab(){
    }catch(e){return {frame:null,arb:null,error:e instanceof Error?e.message:'Invalid frame'};}
  },[id,peer,extended,peerExtended,remote,peerRemote,payload,dlc,ack]);
  const frame=calculation.frame,arb=calculation.arb;
- const length=frame?.wire.length??0, cursor=Math.min(step,Math.max(0,length-1));
- const current=frame?.wire[cursor], volts=voltage(current?.bit??1);
- useEffect(()=>{setStep(0);setPlaying(false);setSelected('SOF')},[calculation]);
+ const displayWire=frame?(ack?frame.wire:frame.wire.slice(0,frame.wire.findIndex(x=>x.field==='ACK slot')+1)):[];
+ const length=displayWire.length, cursor=Math.min(step,Math.max(0,length-1));
+ const current=displayWire[cursor], volts=voltage(current?.bit??1);
+ useEffect(()=>{setStep(0);setPlaying(false);setSelected('SOF');setArbStep(0)},[calculation]);
  useEffect(()=>{
    if(!playing||length===0)return;
    const t=window.setInterval(()=>setStep(v=>Math.min(v+1,length-1)),180);
@@ -41,10 +42,10 @@ export function CanLab(){
  },[playing,length]);
  useEffect(()=>{if(step>=length-1)setPlaying(false)},[step,length]);
  const windowStart=Math.max(0,Math.min(cursor-4,length-12));
- const trace=frame?.wire.slice(windowStart,windowStart+12)??[];
+ const trace=displayWire.slice(windowStart,windowStart+12);
  const exportFrame=()=>{
   if(!frame)return;
-  const blob=new Blob([JSON.stringify({scope:'Idealized Classical CAN single-frame trace; no physical hardware',bitrateKbps:bitrate,id,extended,remote,ack,frame},null,2)],{type:'application/json'});
+  const blob=new Blob([JSON.stringify({scope:'Idealized Classical CAN single-frame trace; no physical hardware',bitrateKbps:bitrate,id,extended,remote,ack,plannedFrame:frame,displayedWire:displayWire},null,2)],{type:'application/json'});
   const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='can-frame-trace.json';link.click();window.setTimeout(()=>URL.revokeObjectURL(url),1000);
  };
  return <section aria-labelledby="can-title" className="bg-slate-950 py-12 text-slate-100 sm:py-20">
@@ -95,13 +96,15 @@ export function CanLab(){
  <p className="mt-3 font-mono text-xs text-sky-300">{current?.field} · {current?.bit===0?'dominant 0':'recessive 1'} {current?.stuffed?'· inserted stuff bit':''}</p>
  </div>
  <div className="rounded-xl border border-slate-700 p-4"><h3 className="font-bold">Frame inspector</h3>
- <div className="mt-3 flex flex-wrap gap-1">{Array.from(new Set(frame.wire.map(x=>x.field))).map(name=><button type="button" key={name} aria-pressed={selected===name} onClick={()=>setSelected(name)} className={'rounded border px-2 py-1 text-xs '+(selected===name?'border-sky-400 bg-sky-950':'border-slate-600')}>{name}</button>)}</div>
+ <div className="mt-3 flex flex-wrap gap-1">{Array.from(new Set(displayWire.map(x=>x.field))).map(name=><button type="button" key={name} aria-pressed={selected===name} onClick={()=>setSelected(name)} className={'rounded border px-2 py-1 text-xs '+(selected===name?'border-sky-400 bg-sky-950':'border-slate-600')}>{name}</button>)}</div>
  <p className="mt-2 text-sm text-slate-300">{descriptions[selected]??'Payload byte, serialized most significant bit first.'}</p>
- <div className="mt-3 flex flex-wrap gap-1" aria-label="All wire bits">{frame.wire.map((x,i)=><button key={i} type="button" aria-label={x.field+' bit '+i+' '+x.bit+(x.stuffed?' stuffed':'')} onClick={()=>{setPlaying(false);setStep(i);setSelected(x.field)}} className={'h-7 w-6 rounded border font-mono text-xs '+(i===cursor?'border-sky-400 bg-sky-900':x.stuffed?'border-amber-500 text-amber-300':'border-slate-700')}>{x.bit}</button>)}</div>
- <p className="mt-3 font-mono text-xs">CRC15 0x{frame.crc.toString(16).toUpperCase().padStart(4,'0')} · {frame.stuffCount} stuff bits · {length} bits incl. intermission · nominal {((length/bitrate)*1000).toFixed(1)} µs</p>
+ <div className="mt-3 flex flex-wrap gap-1" aria-label="All wire bits">{displayWire.map((x,i)=><button key={i} type="button" aria-label={x.field+' bit '+i+' '+x.bit+(x.stuffed?' stuffed':'')} onClick={()=>{setPlaying(false);setStep(i);setSelected(x.field)}} className={'h-7 w-6 rounded border font-mono text-xs '+(i===cursor?'border-sky-400 bg-sky-900':x.stuffed?'border-amber-500 text-amber-300':'border-slate-700')}>{x.bit}</button>)}</div>
+ <p className="mt-3 font-mono text-xs">CRC15 0x{frame.crc.toString(16).toUpperCase().padStart(4,'0')} · {frame.stuffCount} stuff bits · {length} displayed bits {ack?'incl. intermission':'through ACK slot'} · nominal {((length/bitrate)*1000).toFixed(1)} µs</p>
  <p className={'mt-2 text-sm '+(ack?'text-emerald-300':'text-red-300')}>{ack?'ACK observed (assumed receiver)':'ACK error scenario: transmitter sees recessive; this trace stops short of error flag and retransmission.'}</p>
  </div>
- <div className="rounded-xl border border-slate-700 p-4"><h3 className="font-bold">Non-destructive arbitration</h3><p className="mt-2 font-mono text-xs break-all">A: {arb.aa.join('')}<br/>B: {arb.bb.join('')}</p><p className="mt-2 text-sm">{arb.winner==='tie'?'Same arbitration bits; no winner selected here. Differing later bits may cause errors.':'Device '+arb.winner+' wins at arbitration comparison bit '+(arb.index+1)+' (dominant overrides recessive).'}</p><p className="mt-2 text-xs text-slate-400">Comparison uses logical identifier/control bits, excluding SOF and stuffing.</p></div>
+ <div className="rounded-xl border border-slate-700 p-4"><h3 className="font-bold">Non-destructive arbitration</h3><div className="mt-3 space-y-2 overflow-x-auto" aria-label="Stepwise logical arbitration">{(['A','B','Bus'] as const).map(row=><div key={row} className="flex min-w-max items-center gap-1 font-mono text-xs"><span className="w-8">{row}</span>{Array.from({length:Math.min(arb.aa.length,arb.bb.length)},(_,i)=>{const lost=arb.index>=0&&i>arb.index&&row!=='Bus'&&row!==arb.winner;const bit=row==='A'?arb.aa[i]:row==='B'?arb.bb[i]:arb.index>=0&&i>arb.index?(arb.winner==='A'?arb.aa[i]:arb.bb[i]):Math.min(arb.aa[i],arb.bb[i]);return <span key={i} className={'inline-flex h-7 w-6 items-center justify-center rounded border '+(i===arb.index&&i<arbStep?'border-amber-400 bg-amber-950':'border-slate-700')}>{i>=arbStep?'·':lost?'–':bit}</span>})}</div>)}</div>
+ <label className="mt-3 block text-sm">Arbitration bit cursor: {arbStep}<input className="w-full accent-sky-400" type="range" min="0" max={Math.min(arb.aa.length,arb.bb.length)} value={arbStep} onChange={e=>setArbStep(Number(e.target.value))}/></label>
+ <p className="mt-2 text-sm" role="status">{arb.winner==='tie'?(arbStep===Math.min(arb.aa.length,arb.bb.length)?'Same arbitration bits; differing later bits may cause errors.':'Both devices are contending.'):arbStep>arb.index?'Device '+arb.winner+' wins at comparison bit '+(arb.index+1)+'; the losing node stops transmitting.':'Both devices are contending.'}</p><p className="mt-2 text-xs text-slate-400">Comparison uses logical identifier/control bits, excluding SOF and stuffing.</p></div>
  </>}
  </div></div>
  <div className="grid gap-4 md:grid-cols-2">
