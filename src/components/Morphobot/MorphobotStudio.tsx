@@ -7,14 +7,14 @@ import type { MorphState } from './morphCore';
 
 function Ring({ side, z, state }: { side: -1 | 1; z: number; state: MorphState }) {
   const wheelSpin = state.travel / 0.54;
-  return <group position={[side * 0.39, 0.16, z]} rotation={[0, 0, armAngle(state.progress, side)]}>
+  return <group position={[side * (0.39 + 0.23 * state.progress), 0.16, z]} rotation={[0, 0, armAngle(state.progress, side)]}>
     <mesh position={[side * 0.29, 0, 0]}><boxGeometry args={[0.58,0.12,0.18]}/><meshStandardMaterial color="#25374a" metalness={0.55} roughness={0.45}/></mesh>
     <group position={[side * 0.64, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
-      <group rotation={[0,0,wheelSpin]}>
+      <group rotation={[0,0,side * wheelSpin]}>
         <mesh><torusGeometry args={[0.54,0.045,12,64]}/><meshStandardMaterial color="#245db5" metalness={0.5} roughness={0.38}/></mesh>
         {Array.from({length:3}, (_, i) => <group key={i} rotation={[0,0,i*Math.PI*2/3]}><mesh position={[0.27,0,0]}><boxGeometry args={[0.54,0.065,0.045]}/><meshStandardMaterial color="#245db5"/></mesh></group>)}
       </group>
-      <mesh><cylinderGeometry args={[0.11,0.11,0.15,24]}/><meshStandardMaterial color="#a4acb8" metalness={0.8} roughness={0.3}/></mesh>
+      <mesh rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[0.11,0.11,0.15,24]}/><meshStandardMaterial color="#a4acb8" metalness={0.8} roughness={0.3}/></mesh>
       <group position={[0,0,0.1]} rotation={[0,0, state.mode === 'flight' ? state.altitude*8 : 0]}>
         {[0,1,2].map(i=><group key={i} rotation={[0,0,i*Math.PI*2/3]}><mesh position={[0.22,0,0]}><boxGeometry args={[0.42,0.095,0.025]}/><meshStandardMaterial color="#24272d"/></mesh></group>)}
       </group>
