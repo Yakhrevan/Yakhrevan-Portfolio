@@ -43,7 +43,21 @@ export function MorphobotStudio({ groundStation = false }: { groundStation?: boo
   const [playing,setPlaying] = useState(false);
   const [direction,setDirection] = useState<1|-1>(1);
   const [selected,setSelected] = useState('mechanical');
-  const stages = ['Operator UI','WebSocket relay','ROS 2 bridge','Virtual controller','Actuator / telemetry'];
+  const [flow,setFlow] = useState<'command'|'telemetry'|'video'>('command');
+  const [flowStep,setFlowStep] = useState(0);
+  const [flowPlaying,setFlowPlaying] = useState(false);
+  const flows = {
+    command: ['Operator UI','WebSocket relay','ROS 2 bridge','Virtual controller','Virtual actuator'],
+    telemetry: ['Virtual sensor','ROS 2 bridge','WebSocket relay','Operator UI'],
+    video: ['Virtual camera','Media conversion','WebRTC peer','Operator video']
+  };
+  const stages = flows[flow];
+  useEffect(()=>{
+    if (!flowPlaying) return;
+    const timer=window.setInterval(()=>setFlowStep(v=>Math.min(v+1,stages.length-1)),650);
+    return ()=>window.clearInterval(timer);
+  },[flowPlaying,stages.length]);
+  useEffect(()=>{if(flowStep===stages.length-1) setFlowPlaying(false)},[flowStep,stages.length]);
   useEffect(()=>{
     if (!playing) return;
     const id=window.setInterval(()=>dispatch({type:'transform',progress:state.progress+direction*0.025}),60);
@@ -94,7 +108,14 @@ export function MorphobotStudio({ groundStation = false }: { groundStation?: boo
     <div className="mt-5 flex flex-wrap gap-2">{Object.keys(details).map(key=><button type="button" key={key} aria-pressed={selected===key} className={'rounded border px-3 py-2 text-sm capitalize '+(selected===key?'border-sky-400 bg-sky-950':'border-slate-700')} onClick={()=>setSelected(key)}>{key}</button>)}</div>
     <p className="mt-3 text-sm text-slate-300">{details[selected]}</p>
     <h3 className="mt-5 font-bold">Command and telemetry architecture</h3>
-    <ol className="mt-3 grid gap-2 sm:grid-cols-5">{stages.map((stage,i)=><li key={stage} className="rounded border border-slate-700 p-3 text-xs"><span className="block text-sky-400">{i+1}</span>{stage}</li>)}</ol>
+    <div className="mt-3 flex flex-wrap gap-2">
+      {(['command','telemetry','video'] as const).map(mode=><button key={mode} type="button" aria-pressed={flow===mode} onClick={()=>{setFlow(mode);setFlowStep(0);setFlowPlaying(false)}} className={'rounded border p-2 text-xs capitalize '+(flow===mode?'border-sky-400':'border-slate-700')}>{mode}</button>)}
+      <button type="button" onClick={()=>{setFlowStep(0);setFlowPlaying(true)}} className="rounded bg-sky-700 p-2 text-xs font-bold">Play packet</button>
+      <button type="button" onClick={()=>{setFlowPlaying(false);setFlowStep(v=>Math.min(v+1,stages.length-1))}} disabled={flowStep===stages.length-1} className="rounded border border-slate-600 p-2 text-xs disabled:opacity-40">Next hop</button>
+      <button type="button" onClick={()=>setFlowPlaying(false)} className="rounded border border-slate-600 p-2 text-xs">Pause packet</button>
+    </div>
+    <ol className="mt-3 grid gap-2 sm:grid-cols-5">{stages.map((stage,i)=><li key={stage} aria-current={i===flowStep?'step':undefined} className={'rounded border p-3 text-xs '+(i===flowStep?'border-sky-400 bg-sky-900':i<flowStep?'border-emerald-700':'border-slate-700')}><span className="block text-sky-400">{i===flowStep?'PACKET HERE':i<flowStep?'DELIVERED':'HOP '+(i+1)}</span>{stage}</li>)}</ol>
+    <div className="mt-3 rounded bg-slate-900 p-3 font-mono text-xs" role="status">{flowStep===stages.length-1?'Illustrative delivery complete':stages[flowStep]+' → '+stages[flowStep+1]} | {flow==='video'?'Simulated media path':flow==='command'?'Simulated command path':'Simulated telemetry path'}</div>
     <p className="mt-3 text-xs text-slate-400">Educational architecture only. No live video, physical hardware, credentials or network endpoint is included. Mechanical motion is normalized and not safety-certified.</p>
   </section>;
 }
