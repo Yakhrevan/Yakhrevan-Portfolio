@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { ArrowLeft, Github, ExternalLink, CheckCircle2, Tag, Calendar, Share2, Check, BookOpen } from 'lucide-react';
 import { Project } from '../types/portfolio';
 
+const MorphobotStudio = lazy(() => import('../components/Morphobot/MorphobotStudio').then((module) => ({ default: module.MorphobotStudio })));
 const PickBotStudio = lazy(() => import('../components/PickBot/PickBotStudio').then((module) => ({ default: module.PickBotStudio })));
 const PickBotCaseStudy = lazy(() => import('../components/PickBot/PickBotCaseStudy').then((module) => ({ default: module.PickBotCaseStudy })));
 const NavLab = lazy(() => import('../components/NavLab/NavLab').then((module) => ({ default: module.NavLab })));
@@ -138,6 +139,12 @@ export function ProjectDetail({ project, onBack }: ProjectDetailProps) {
             />
             <div className="absolute inset-0 bg-gradient-to-t from-brand-navy/20 to-transparent pointer-events-none" />
           </motion.div>}
+
+          {(project.id === 'morphobot' || project.id === 'morphobot-gcs') && (
+            <Suspense fallback={<div className="mt-12 rounded-xl bg-slate-100 p-8 text-center">Loading Morphobot engineering studio…</div>}>
+              <MorphobotStudio key={project.id} groundStation={project.id === 'morphobot-gcs'} />
+            </Suspense>
+          )}
 
           {/* Content Grid */}
           <div className="mt-16 grid lg:grid-cols-3 gap-12">
