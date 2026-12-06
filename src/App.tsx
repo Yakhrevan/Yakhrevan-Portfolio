@@ -14,7 +14,8 @@ import { ProjectDetail } from './pages/ProjectDetail';
 import { Project } from './types/portfolio';
 import { PROJECTS_DATA } from './data/portfolioData';
 
-const SECTION_IDS = ['home', 'projects', 'about', 'skills', 'experience', 'lab', 'contact'] as const;
+const SECTION_IDS = ['home', 'projects', 'about', 'skills', 'experience', 'lab', 'can-lab', 'contact'] as const;
+const CanLab = lazy(() => import('./components/CanLab/CanLab').then((module) => ({ default: module.CanLab })));
 const RobotLab = lazy(() => import('./sections/RobotLab').then((module) => ({ default: module.RobotLab })));
 const ScrollCompanion = lazy(() => import('./components/ScrollCompanion').then((module) => ({ default: module.ScrollCompanion })));
 const Splash = lazy(() => import('./components/Splash').then((module) => ({ default: module.Splash })));
@@ -103,6 +104,11 @@ export default function App() {
             >
               <Suspense fallback={<section className="min-h-[480px] bg-brand-navy px-6 py-20 text-center text-slate-200">Preparing the interactive robot lab…</section>}>
                 <RobotLab />
+              </Suspense>
+            </DeferredSection>
+            <DeferredSection id="can-lab" placeholder={<section className="min-h-[320px] bg-slate-950 p-12 text-center text-white">CAN engineering lab loads on approach</section>}>
+              <Suspense fallback={<section className="min-h-[320px] bg-slate-950 p-12 text-center text-white">Loading CAN engineering lab…</section>}>
+                <CanLab />
               </Suspense>
             </DeferredSection>
             <Contact />
