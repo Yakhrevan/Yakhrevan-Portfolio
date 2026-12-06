@@ -1,9 +1,27 @@
+import { attempt, newTransmission, recover } from './transmissionCore';
+import type { Scenario } from './transmissionCore';
 import { useMemo, useState } from 'react';
 import { bitTiming, encodeFd, faultMode, faultStep, initialFault } from './advancedCore';
 import type { FaultEvent } from './advancedCore';
 import { FD_DLC_BYTES } from './canCore';
 const input='rounded border border-slate-600 bg-slate-900 px-2 py-2 text-sm text-white';
 const button='rounded border border-slate-600 px-3 py-2 text-xs hover:bg-slate-800 disabled:opacity-40';
+function TransmissionLab(){
+ const [s,setS]=useState(newTransmission),[scenario,setScenario]=useState<Scenario>('isolated-ack');
+ const frame={id:0x123,extended:false,remote:false,data:[0x55]};
+ const mode=faultMode(s.fault),last=s.last;
+ return <section aria-label="Classical CAN transmission lifecycle" className="rounded-xl border border-slate-700 p-4 space-y-3">
+ <h3 className="font-bold">Transmission lifecycle / retry queue</h3>
+ <p className="text-sm text-slate-300">Fixed experiment: standard ID 0x123, payload 55. Choose the bus outcome for each attempt. The pending message remains queued after failure. This is a single-transmitter logical model, not a physical bus or a full ISO fault simulator.</p>
+ <div className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4"><span>TEC: {s.fault.tec}</span><span>Mode: {mode}</span><span>Attempts: {s.attempts}</span><span>Delivered: {s.delivered}</span></div>
+ <p role="status" className="text-sm">{s.pending?'Message queued':'Message delivered'} · Recovery groups: {s.fault.idleGroups}/128</p>
+ <label className="block text-sm">Bus outcome <select className={input} value={scenario} onChange={e=>setScenario(e.target.value as Scenario)}><option value="success">Receiver acknowledges</option><option value="isolated-ack">Isolated transmitter / missing ACK</option><option value="bit-error">Injected DLC bit mismatch</option><option value="arbitration-lost">Competing transmitter wins</option></select></label>
+ <div className="flex flex-wrap gap-2"><button type="button" className={button} disabled={!s.pending||mode==='bus-off'} onClick={()=>setS(x=>attempt(x,frame,scenario))}>Execute attempt / retry</button><button type="button" className={button} disabled={mode!=='bus-off'} onClick={()=>setS(x=>recover(x,1))}>Observe 11 recessive bits</button><button type="button" className={button} disabled={mode!=='bus-off'} onClick={()=>setS(x=>recover(x,128))}>Observe 128 idle groups</button><button type="button" className={button} onClick={()=>setS(newTransmission())}>Reset experiment</button></div>
+ {last&&<><p className="text-xs font-mono">Last: {last.outcome} · TEC {last.before.tec} → {last.after.tec} · Flag: {last.flag??'none'}</p><div className="flex max-h-48 flex-wrap gap-1 overflow-y-auto" aria-label="Last attempt bit trace">{last.wire.map((bit,i)=><span key={i} title={bit.field} className={'rounded border px-1 font-mono text-xs '+(i===last.detectedAt?'border-red-400 text-red-300':'border-slate-600')}>{bit.bit}</span>)}</div><p className="text-xs text-slate-400">{last.detectedAt===null?'No error detection position.':('Detected at bit '+(last.detectedAt+1)+'.')} {last.outcome==='arbitration-lost'?'Winner waveform not modeled.':''}</p></>}
+ <p className="text-xs text-slate-400">Active/passive flags reflect the pre-error state. Isolated ACK errors stop incrementing TEC once passive under the modeled exception. Recovery requires a host request and 128 groups; overlapping flags and receiver-side faults are excluded.</p>
+ </section>;
+}
+
 export function AdvancedCanLab(){
  const [id,setId]=useState('123'),[extended,setExtended]=useState(false),[brs,setBrs]=useState(true),[esi,setEsi]=useState(false),[dlc,setDlc]=useState(9),[payload,setPayload]=useState('11 22 33 44'),[cursor,setCursor]=useState(0);
  const [fault,setFault]=useState(initialFault),[last,setLast]=useState('No events');
@@ -49,6 +67,7 @@ export function AdvancedCanLab(){
  <p className="text-xs text-slate-400">F = fixed stuff; S = dynamic stuff. Blue data phase; transition bits span rates at sample points. Equal-width drawing is not a time-scaled trace.</p>
  </>}
  </div></div>
+ <TransmissionLab />
  <div className="rounded-xl border border-slate-700 p-4 space-y-3"><h3 className="font-bold">Fault confinement simulator</h3>
  <div className="grid gap-2 sm:grid-cols-3"><div className="rounded bg-slate-900 p-3">TEC <strong className="ml-2 text-xl">{fault.tec}</strong><progress className="block w-full" max={256} value={fault.tec}/></div><div className="rounded bg-slate-900 p-3">REC <strong className="ml-2 text-xl">{fault.rec}</strong><progress className="block w-full" max={255} value={fault.rec}/></div><div className="rounded bg-slate-900 p-3"><p className="text-xs">Node state</p><strong className="text-sky-300">{state}</strong></div></div>
  <div className="flex flex-wrap gap-2">{([['TX error','tx-error',1],['16 TX errors','tx-error',16],['RX error','rx-error',1],['TX success','tx-ok',1],['RX success','rx-ok',1],['Isolated ACK error','isolated-ack',1],['Arbitration loss','arbitration-lost',1],['Request recovery','request-recovery',1],['11 recessive bits','idle-group',1],['128 idle groups','idle-group',128],['Reset simulation','reset',1]] as const).map(([name,event,n])=><button type="button" key={name} className={button} onClick={()=>apply(event,n)}>{name}</button>)}</div>
