@@ -1,6 +1,6 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 const base=process.env.PORTFOLIO_URL || 'http://127.0.0.1:4173/';
 const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 await mkdir('browser-evidence',{recursive:true});
@@ -12,6 +12,36 @@ try{
   await page.goto(base+'#protocol-lab',{waitUntil:'domcontentloaded'});
   await page.locator('#protocol-lab').scrollIntoViewIfNeeded();
   assert.equal(await page.locator('canvas').count(),0,'Passive browsing must not mount any WebGL canvas');
+  // Profile actual browser frame intervals while traversing the closed-lab homepage.
+  // CI software rendering is not a substitute for real-device FPS measurement.
+  const metrics=await page.evaluate(async()=>{
+   const frames=[],tasks=[];
+   let observer;
+   if(PerformanceObserver.supportedEntryTypes?.includes('longtask')){
+    observer=new PerformanceObserver(list=>tasks.push(...list.getEntries().map(e=>e.duration)));
+    observer.observe({type:'longtask',buffered:false});
+   }
+   window.scrollTo({top:0,behavior:'instant'});
+   const start=performance.now(),max=Math.max(0,document.documentElement.scrollHeight-innerHeight);
+   let previous=start;
+   await new Promise(resolve=>{
+    function frame(now){
+     frames.push(now-previous);previous=now;
+     const progress=Math.min(1,(now-start)/1800);
+     window.scrollTo({top:max*progress,behavior:'instant'});
+     if(progress<1)requestAnimationFrame(frame);else resolve();
+    }
+    requestAnimationFrame(frame);
+   });
+   await new Promise(resolve=>setTimeout(resolve,100));
+   observer?.disconnect();
+   const sorted=frames.slice(1).sort((a,b)=>a-b);
+   return {samples:sorted.length,p50FrameMs:sorted[Math.floor(sorted.length*.5)]??null,p95FrameMs:sorted[Math.floor(sorted.length*.95)]??null,framesOver50ms:sorted.filter(x=>x>50).length,longTasks:tasks,canvasCount:document.querySelectorAll('canvas').length};
+  });
+  assert.equal(metrics.canvasCount,0,'Scrolling through closed labs must not mount WebGL');
+  await writeFile('browser-evidence/scroll-performance-'+width+'.json',JSON.stringify({environment:'headless Chromium software rendering, reduced motion',width,...metrics},null,2));
+  console.log('SCROLL_METRICS '+JSON.stringify({width,...metrics}));
+  await page.locator('#protocol-lab').scrollIntoViewIfNeeded();
   await page.getByRole('button',{name:'Open Protocol Lab',exact:true}).click();
   await page.getByRole('heading',{name:'Embedded protocol laboratory'}).waitFor({timeout:30000});
   const lab=page.locator('#protocol-lab');
@@ -39,6 +69,9 @@ try{
    await page.mouse.wheel(0,240);
    await page.waitForFunction(y=>scrollY>y+20,before,{timeout:5000});
    const toggle=section.getByRole('button',{name:'Enable 3D controls',exact:true});
+   await toggle.click();
+   await page.keyboard.press('Escape');
+   await section.getByRole('button',{name:'Enable 3D controls',exact:true}).waitFor();
    await toggle.click();
    await section.getByRole('button',{name:'Release 3D controls',exact:true}).click();
    const usable=await section.locator('canvas').evaluate(c=>c.width>0&&c.height>0);
