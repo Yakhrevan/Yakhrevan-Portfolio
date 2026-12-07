@@ -2,26 +2,26 @@ import { useEffect, useReducer, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls, Grid } from '@react-three/drei';
 import { Safe3D } from '../SafeEnv';
-import { armAngle, initialMorph, morphReducer } from './morphCore';
-import type { MorphState } from './morphCore';
+import { armAngle, initialMorph, morphReducer, createMorphMission, missionTick } from './morphCore';
+import type { MorphState, MorphMission } from './morphCore';
 
-function Ring({ side, z, state }: { side: -1 | 1; z: number; state: MorphState }) {
+function Ring({ side, z, state, rotorAngle }: { side: -1 | 1; z: number; state: MorphState; rotorAngle: number }) {
   const wheelSpin = state.travel / 0.54;
   return <group position={[side * (0.39 + 0.23 * state.progress), 0.16, z]} rotation={[0, 0, armAngle(state.progress, side)]}>
     <mesh position={[side * 0.29, 0, 0]}><boxGeometry args={[0.58,0.12,0.18]}/><meshStandardMaterial color="#25374a" metalness={0.55} roughness={0.45}/></mesh>
     <group position={[side * 0.64, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
-      <group rotation={[0,0,side * wheelSpin]}>
+      <group rotation={[0,0,wheelSpin]}>
         <mesh><torusGeometry args={[0.54,0.045,12,64]}/><meshStandardMaterial color="#245db5" metalness={0.5} roughness={0.38}/></mesh>
         {Array.from({length:3}, (_, i) => <group key={i} rotation={[0,0,i*Math.PI*2/3]}><mesh position={[0.27,0,0]}><boxGeometry args={[0.54,0.065,0.045]}/><meshStandardMaterial color="#245db5"/></mesh></group>)}
       </group>
       <mesh rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[0.11,0.11,0.15,24]}/><meshStandardMaterial color="#a4acb8" metalness={0.8} roughness={0.3}/></mesh>
-      <group position={[0,0,0.1]} rotation={[0,0, state.mode === 'flight' ? state.altitude*8 : 0]}>
+      <group position={[0,0,0.1]} rotation={[0,0, state.mode === 'flight' ? rotorAngle : 0]}>
         {[0,1,2].map(i=><group key={i} rotation={[0,0,i*Math.PI*2/3]}><mesh position={[0.22,0,0]}><boxGeometry args={[0.42,0.095,0.025]}/><meshStandardMaterial color="#24272d"/></mesh></group>)}
       </group>
     </group>
   </group>;
 }
-function Robot({ state, exploded }: { state: MorphState; exploded: boolean }) {
+function Robot({ state, exploded, rotorAngle }: { state: MorphState; exploded: boolean; rotorAngle: number }) {
   const spread = exploded ? 0.35 : 0;
   return <group position={[0,0.43 + state.altitude,state.travel]}>
     <mesh><boxGeometry args={[0.75,0.28,1.32]}/><meshStandardMaterial color="#252932" metalness={0.4}/></mesh>
@@ -33,12 +33,17 @@ function Robot({ state, exploded }: { state: MorphState; exploded: boolean }) {
     {[-0.21,0,0.21].map(x=><mesh key={x} position={[x,0.12,0.805+spread]}><sphereGeometry args={[0.05,16,12]}/><meshStandardMaterial color="#0f172a" roughness={0.1}/></mesh>)}
     {([-1,1] as const).map(side=><group key={side}>
       <mesh position={[side*0.42,0.25+spread,0]}><boxGeometry args={[0.18,0.16,0.26]}/><meshStandardMaterial color="#b33a32"/></mesh>
-      {[-0.64,0.64].map(z=><Ring key={z} side={side} z={z} state={state}/>)}
+      {[-0.64,0.64].map(z=><Ring key={z} side={side} z={z} state={state} rotorAngle={rotorAngle}/>)}
     </group>)}
   </group>;
 }
 export function MorphobotStudio({ groundStation = false }: { groundStation?: boolean }) {
-  const [state, dispatch] = useReducer(morphReducer, initialMorph);
+  const [manualState, dispatch] = useReducer(morphReducer, initialMorph);
+  const [mission,setMission]=useState<MorphMission|null>(null);
+  const [missionRunning,setMissionRunning]=useState(false);
+  const state=mission?.robot??manualState;
+  useEffect(()=>{if(!missionRunning)return;const timer=window.setInterval(()=>setMission(m=>m?missionTick(m):m),100);return()=>window.clearInterval(timer)},[missionRunning]);
+  useEffect(()=>{if(mission?.phase==='complete')setMissionRunning(false)},[mission?.phase]);
   const [exploded,setExploded] = useState(false);
   const [playing,setPlaying] = useState(false);
   const [direction,setDirection] = useState<1|-1>(1);
@@ -80,11 +85,13 @@ export function MorphobotStudio({ groundStation = false }: { groundStation?: boo
           <Canvas camera={{position:[4,3,4],fov:45}} dpr={[1,1.5]} frameloop="demand">
             <ambientLight intensity={1.1}/><directionalLight position={[3,6,4]} intensity={2}/>
             <Grid args={[10,10]} cellSize={0.25} sectionSize={1} cellColor="#334155" sectionColor="#64748b" fadeDistance={10}/>
-            <Robot state={state} exploded={exploded}/><OrbitControls makeDefault minDistance={2} maxDistance={10}/>
+            <Robot state={state} exploded={exploded} rotorAngle={mission?mission.elapsed*20:state.altitude*8}/>{mission&&<mesh position={[0,.25,0]}><boxGeometry args={[2.2,.5,.3]}/><meshStandardMaterial color="#a45b37" roughness={.8}/></mesh>}<OrbitControls makeDefault minDistance={2} maxDistance={10}/>
           </Canvas>
         </Safe3D>
       </div>
       <div className="space-y-4 rounded-xl border border-slate-700 p-4">
+        <div className="space-y-2 border-b border-slate-700 pb-3"><p className="text-sm font-bold">Obstacle mission</p><button type="button" className="w-full rounded bg-sky-700 p-2 text-sm" onClick={()=>{setPlaying(false);setExploded(false);setMission(createMorphMission());setMissionRunning(true)}}>Start autonomous demo</button>{mission&&<><button type="button" className="w-full rounded border border-slate-600 p-2 text-sm" disabled={mission.phase==='complete'} onClick={()=>setMissionRunning(v=>!v)}>{missionRunning?'Pause mission':'Resume mission'}</button><button type="button" className="w-full rounded border border-slate-600 p-2 text-sm" onClick={()=>{setMissionRunning(false);setMission(null);dispatch({type:'reset'})}}>Return to manual</button><p className="text-xs text-sky-300" role="status">{mission.phase} · {mission.elapsed.toFixed(1)} simulated s</p></>}</div>
+        <fieldset disabled={mission!==null} className="space-y-4 disabled:opacity-60">
         <label className="block text-sm">Transformation: {Math.round(state.progress*100)}%
           <input className="mt-2 w-full accent-sky-400" type="range" min="0" max="1" step="0.01" value={state.progress} disabled={state.altitude>0} onChange={e=>{setPlaying(false);dispatch({type:'transform',progress:Number(e.target.value)})}}/>
         </label>
@@ -102,7 +109,7 @@ export function MorphobotStudio({ groundStation = false }: { groundStation?: boo
           <button type="button" disabled={state.mode!=='rover'} className="rounded border border-slate-600 p-2 text-sm disabled:opacity-40" onClick={()=>dispatch({type:'drive',distance:0.1})}>Forward</button>
         </div>
         <button type="button" className="w-full rounded bg-sky-700 p-2 text-sm font-bold" onClick={()=>{setPlaying(false);setExploded(false);dispatch({type:'reset'})}}>Reset simulation</button>
-        <dl className="grid grid-cols-2 gap-2 font-mono text-xs"><dt>Mode</dt><dd>{state.mode}</dd><dt>Travel</dt><dd>{state.travel.toFixed(2)} units</dd><dt>Interlock</dt><dd>{state.altitude>0?'Airborne lock':'Grounded'}</dd></dl>
+        <dl className="grid grid-cols-2 gap-2 font-mono text-xs"><dt>Mode</dt><dd>{state.mode}</dd><dt>Travel</dt><dd>{state.travel.toFixed(2)} units</dd><dt>Interlock</dt><dd>{state.altitude>0?'Airborne lock':'Grounded'}</dd></dl></fieldset>
       </div>
     </div>
     <div className="mt-5 flex flex-wrap gap-2">{Object.keys(details).map(key=><button type="button" key={key} aria-pressed={selected===key} className={'rounded border px-3 py-2 text-sm capitalize '+(selected===key?'border-sky-400 bg-sky-950':'border-slate-700')} onClick={()=>setSelected(key)}>{key}</button>)}</div>
@@ -116,6 +123,6 @@ export function MorphobotStudio({ groundStation = false }: { groundStation?: boo
     </div>
     <ol className="mt-3 grid gap-2 sm:grid-cols-5">{stages.map((stage,i)=><li key={stage} aria-current={i===flowStep?'step':undefined} className={'rounded border p-3 text-xs '+(i===flowStep?'border-sky-400 bg-sky-900':i<flowStep?'border-emerald-700':'border-slate-700')}><span className="block text-sky-400">{i===flowStep?'PACKET HERE':i<flowStep?'DELIVERED':'HOP '+(i+1)}</span>{stage}</li>)}</ol>
     <div className="mt-3 rounded bg-slate-900 p-3 font-mono text-xs" role="status">{flowStep===stages.length-1?'Illustrative delivery complete':stages[flowStep]+' → '+stages[flowStep+1]} | {flow==='video'?'Simulated media path':flow==='command'?'Simulated command path':'Simulated telemetry path'}</div>
-    <p className="mt-3 text-xs text-slate-400">Educational architecture only. No live video, physical hardware, credentials or network endpoint is included. Mechanical motion is normalized and not safety-certified.</p>
+    <p className="mt-3 text-xs text-slate-400">Educational architecture only. No live video, physical hardware, credentials or network endpoint is included. Mechanical motion and the autonomous obstacle sequence are normalized and not flight-dynamics or safety validated.</p>
   </section>;
 }
