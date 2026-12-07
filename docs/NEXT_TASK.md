@@ -22,3 +22,9 @@ Independent CAN FD reference trace conformance, complete CAN physical/fault mode
 - Added private browser-local self-contained GLB preview to Morphobot; it does not export native SolidWorks or automatically articulate original geometry. Owner-approved original GLB with named parts and calibrated axes is needed for accurate CAD replacement.
 - Chromium smoke passed on commit 3b24800a99a46a09a4210ea151a5bd1eccad4ec8: 80 tests, build, protocol and three project studios at desktop and mobile; run 47883724756, screenshot artifact 16088174206. New all-eight-page smoke coverage and later commits must be checked separately. No claim of manual screenshot visual inspection or physical validation.
 - Remaining: native CAD conversion and precise joint calibration, independent ISO CAN FD conformance, complete advanced protocol coverage (e.g. Ethernet/TCP, USB enumeration, CANopen/J1939/ISO-TP/UDS and real ROS middleware), photorealistic validation. Do not publish original private files. Production deployment not yet performed.
+
+## Latest increment
+- Corrected expanded browser test: PickBot requires explicit Launch interactive 3D before canvas exists; the earlier full-page run failed at that selector.
+- Added Classical ISO-TP segmentation/reassembly, CANopen SDO read request, J1939 PGN decoding, UDS read DID example, Intel DBC decoding, Ethernet II FCS and TCP handshake experiments; six further tests. Each is a documented teaching subset, not complete protocol certification.
+- Added private offline STEP/STL → GLB conversion utility and export guide. No native SolidWorks conversion executed; calibrated manifest and approved source exports remain necessary.
+- Existing run 47884171342 passed type-check, build, tests and initial browser coverage on commit 6062835. New full-page smoke and latest tests need actual CI results. No production deployment or Meshy expenditure.
