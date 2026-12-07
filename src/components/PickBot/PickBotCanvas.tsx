@@ -1,6 +1,8 @@
+import { ScrollFriendlyViewport, ScrollFriendlyOrbit } from '../ScrollFriendlyViewport';
+import { useViewportActivity } from '../../hooks/useViewportActivity';
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { ContactShadows, Html, OrbitControls } from '@react-three/drei';
+import { ContactShadows, Html } from '@react-three/drei';
 import { Mesh, Object3D, Quaternion, Vector3 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -267,10 +269,11 @@ function LoadedRobot({ original, controls, driveMode, payloadState, ikTarget, dr
 }
 
 export default function PickBotCanvas(props: AssemblyProps) {
+  const {ref,active}=useViewportActivity<HTMLDivElement>();
   return (
-    <Canvas
+    <div ref={ref} className="h-full w-full"><ScrollFriendlyViewport><Canvas frameloop={active?'always':'never'}
       shadows
-      dpr={[1, 1.4]}
+      dpr={[1, 1.25]}
       camera={{ position: [1.25, 0.98, 1.33], fov: 38, near: 0.01, far: 15 }}
       gl={{ antialias: true, powerPreference: 'high-performance' }}
       style={{ width: '100%', height: '100%' }}
@@ -290,7 +293,7 @@ export default function PickBotCanvas(props: AssemblyProps) {
       <Suspense fallback={<Html center><div className="whitespace-nowrap rounded-full bg-brand-navy/90 px-4 py-2 text-sm font-semibold text-white shadow-lg">Loading PickBot model…</div></Html>}>
         <RobotAssembly {...props} />
       </Suspense>
-      <OrbitControls
+      <ScrollFriendlyOrbit
         makeDefault
         target={[0, 0.33, 0]}
         enablePan={false}
@@ -300,6 +303,6 @@ export default function PickBotCanvas(props: AssemblyProps) {
         minPolarAngle={0.2}
         maxPolarAngle={Math.PI / 2 - 0.02}
       />
-    </Canvas>
+    </Canvas></ScrollFriendlyViewport></div>
   );
 }
