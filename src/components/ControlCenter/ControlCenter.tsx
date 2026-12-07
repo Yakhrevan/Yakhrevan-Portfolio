@@ -1,3 +1,4 @@
+import { LiveRobotView } from '../EngineeringStudio/LiveRobotView';
 import { useEffect, useMemo, useReducer, useState } from 'react';
 import {
   Activity, AlertOctagon, AlertTriangle, ArrowRight, BatteryCharging, CheckCircle2,
@@ -252,6 +253,7 @@ export function ControlCenter() {
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#263d4f] bg-[#081522] px-5 py-3.5 sm:px-7"><p className="flex flex-wrap items-center gap-2 font-mono text-[10px] text-slate-400"><span className="text-cyan-300">ROS-STYLE INTERFACE STUDY</span><span>/cmd_vel</span><span>/odom</span><span>/battery_state</span></p><p className="flex items-center gap-1.5 font-mono text-[10px] text-amber-200"><AlertTriangle className="h-3 w-3" /> NO ROS 2 OR HARDWARE CONNECTION</p></div>
       </section>
 
+      <LiveRobotView pose={state.pose} distance={state.totalDistance} route={state.remainingRoute.map(id=>NODES[id])} racks={SHELVES} variant="amr" speed={state.speed}/>
       <section className="grid gap-3 md:grid-cols-3" aria-label="Engineering notes">
         {[
           { label: '01 / ARCHITECTURE', title: 'One authoritative state', text: 'Task dispatcher, route marker, battery estimate, controls and log share a deterministic TypeScript reducer. No prerecorded completion animation.' },

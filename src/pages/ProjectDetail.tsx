@@ -3,6 +3,9 @@ import { motion } from 'framer-motion';
 import { ArrowLeft, Github, ExternalLink, CheckCircle2, Tag, Calendar, Share2, Check, BookOpen } from 'lucide-react';
 import { Project } from '../types/portfolio';
 
+const DifferentialStudio = lazy(() => import('../components/EngineeringStudio/ProjectStudios').then(module => ({ default: module.DifferentialStudio })));
+const FleetStudio = lazy(() => import('../components/EngineeringStudio/ProjectStudios').then(module => ({ default: module.FleetStudio })));
+const IrrigationStudio = lazy(() => import('../components/EngineeringStudio/ProjectStudios').then(module => ({ default: module.IrrigationStudio })));
 const MorphobotStudio = lazy(() => import('../components/Morphobot/MorphobotStudio').then((module) => ({ default: module.MorphobotStudio })));
 const PickBotStudio = lazy(() => import('../components/PickBot/PickBotStudio').then((module) => ({ default: module.PickBotStudio })));
 const PickBotCaseStudy = lazy(() => import('../components/PickBot/PickBotCaseStudy').then((module) => ({ default: module.PickBotCaseStudy })));
@@ -145,6 +148,12 @@ export function ProjectDetail({ project, onBack }: ProjectDetailProps) {
               <MorphobotStudio key={project.id} groundStation={project.id === 'morphobot-gcs'} />
             </Suspense>
           )}
+
+          <Suspense fallback={<div className="mt-12 p-8 text-center">Loading engineering studio…</div>}>
+            {project.id === 'autonomous-diff-robot' && <DifferentialStudio />}
+            {project.id === 'fleet-monitoring-app' && <FleetStudio />}
+            {project.id === 'smart-irrigation' && <IrrigationStudio />}
+          </Suspense>
 
           {/* Content Grid */}
           <div className="mt-16 grid lg:grid-cols-3 gap-12">
