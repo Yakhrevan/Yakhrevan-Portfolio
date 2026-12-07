@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from 'framer-motion';
+
 
 // Restored full-hero floating logos, intentionally subtle behind the content.
 const TECH = [
@@ -34,20 +34,18 @@ const POSITIONS = [
 ];
 
 export function FloatingSkills() {
-  const reduceMotion = useReducedMotion();
+
 
   return (
     <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
       {TECH.map((tech, index) => (
-        <motion.div
+        <div
           key={tech.name}
           className={`absolute opacity-[.12] sm:opacity-[.18] lg:opacity-[.23] xl:opacity-[.28] ${POSITIONS[index]}`}
           title={tech.name}
-          animate={reduceMotion ? undefined : { y: [0, -12, 0], rotate: [-6, 5, -6] }}
-          transition={reduceMotion ? undefined : { repeat: Infinity, duration: 5 + index % 4, ease: 'easeInOut', delay: index * .24 }}
         >
-          <img src={tech.src} alt="" loading="lazy" decoding="async" className="h-10 w-10 object-contain drop-shadow-sm sm:h-12 sm:w-12 xl:h-14 xl:w-14" />
-        </motion.div>
+          <img src={tech.src} alt="" loading="lazy" decoding="async" className="h-10 w-10 object-contain sm:h-12 sm:w-12 xl:h-14 xl:w-14" />
+        </div>
       ))}
     </div>
   );
