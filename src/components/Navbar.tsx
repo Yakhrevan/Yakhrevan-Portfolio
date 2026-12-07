@@ -21,18 +21,24 @@ export function Navbar() {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 10);
+    let frame = 0;
+    let lastSection = '';
+    let lastScrolled = false;
+    const measure = () => {
+      frame = 0;
+      const nextScrolled = window.scrollY > 10;
+      if (nextScrolled !== lastScrolled) { lastScrolled = nextScrolled; setScrolled(nextScrolled); }
       let cur = 'home';
       for (const { id } of NAV_ITEMS) {
         const el = document.getElementById(id);
         if (el && el.getBoundingClientRect().top < 140) cur = id;
       }
-      setActive(cur);
+      if (cur !== lastSection) { lastSection = cur; setActive(cur); }
     };
-    onScroll();
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(measure); };
+    measure();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(frame); };
   }, []);
 
   useEffect(() => {
@@ -62,9 +68,9 @@ export function Navbar() {
 
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
+      className={`fixed top-0 inset-x-0 z-50 transition-colors duration-200 ${
         scrolled
-          ? 'bg-white/85 backdrop-blur-xl shadow-[0_1px_12px_-4px_rgba(15,23,42,0.08)] border-b border-slate-100/60'
+          ? 'bg-white shadow-sm border-b border-slate-100/60'
           : 'bg-transparent'
       }`}
     >
@@ -98,10 +104,8 @@ export function Navbar() {
             >
               {label}
               {active === id && (
-                <motion.span
-                  layoutId="nav-indicator"
+                <span
                   className="absolute bottom-0.5 left-3.5 right-3.5 h-0.5 bg-brand-blue rounded-full"
-                  transition={{ type: 'spring', stiffness: 400, damping: 30 }}
                 />
               )}
             </a>
