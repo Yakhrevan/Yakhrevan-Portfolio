@@ -33,8 +33,26 @@ try{
    const step=section.getByRole('button',{name:/^Step /});await step.click();
    await page.screenshot({path:'browser-evidence/'+id+'-'+width+'.png'});
   }
+  for(const id of ['morphobot','morphobot-gcs','navigation-lab','robot-control-center','pickbot']){
+   await page.goto(base+'?project='+id,{waitUntil:'domcontentloaded'});
+   if(id.startsWith('morphobot')){
+    const studio=page.getByRole('region',{name:'Morphobot virtual engineering lab'});await studio.waitFor({timeout:30000});
+    await studio.getByRole('button',{name:'Start autonomous demo'}).click();
+    await studio.getByRole('button',{name:'Pause mission'}).click();
+    await studio.locator('canvas').waitFor({timeout:30000});
+    await studio.locator('canvas').scrollIntoViewIfNeeded();
+   }else if(id==='navigation-lab'||id==='robot-control-center'){
+    const open=page.getByRole('button',{name:'Open live articulated 3D view'});await open.waitFor({timeout:30000});await open.click();
+    const live=page.locator('canvas').last();await live.waitFor({timeout:30000});await live.scrollIntoViewIfNeeded();
+   }else{
+    const title=page.locator('#pickbot-interactive-title');await title.waitFor({timeout:30000});await title.scrollIntoViewIfNeeded();
+    await page.locator('canvas').first().waitFor({timeout:30000});
+   }
+   await page.waitForTimeout(500);
+   await page.screenshot({path:'browser-evidence/'+id+'-'+width+'.png'});
+  }
   await page.close();
  }
  assert.deepEqual(errors,[],'Unhandled browser errors');
- console.log('PASS: protocol switching, QoS, three 3D studios at desktop/mobile; screenshots saved.');
+ console.log('PASS: protocol switching, QoS and all eight project pages at desktop/mobile; screenshots saved.');
 }finally{await browser.close()}
