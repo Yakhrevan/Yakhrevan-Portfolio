@@ -1,6 +1,7 @@
+import { ScrollFriendlyViewport, ScrollFriendlyOrbit } from '../ScrollFriendlyViewport';
 import { useMemo, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { Grid, OrbitControls } from '@react-three/drei';
+import { Grid } from '@react-three/drei';
 import { Safe3D } from '../SafeEnv';
 import type { ReactNode } from 'react';
 
@@ -45,15 +46,15 @@ export function MobileAssembly({left=0,right=0,explode=0,selected,variant='diff'
 export function StudioCanvas({children,large=false}:{children:ReactNode;large?:boolean}){
  const [view,setView]=useState(0);
  return <div className="relative overflow-hidden rounded-xl border border-slate-700 bg-[#0e1a28]">
-  <div className="absolute right-2 top-2 z-10 flex gap-1"><button type="button" className="rounded bg-slate-800 px-3 py-2 text-xs text-white" onClick={()=>setView(v=>v+1)}>Reset view</button></div>
+  <div className="absolute left-2 top-2 z-10 flex gap-1"><button type="button" className="rounded bg-slate-800 px-3 py-2 text-xs text-white" onClick={()=>setView(v=>v+1)}>Reset view</button></div>
   <div className={large?'h-[360px] sm:h-[440px]':'h-72 sm:h-96'}>
-   <Safe3D fallback={<p className="p-8 text-sm text-slate-200">3D unavailable. Numerical simulation controls remain usable.</p>}>
+   <ScrollFriendlyViewport><Safe3D fallback={<p className="p-8 text-sm text-slate-200">3D unavailable. Numerical simulation controls remain usable.</p>}>
     <Canvas key={view} camera={{position:large?[4,4,4]:[.95,.7,.85],fov:46,near:.01,far:100}} dpr={[1,1.5]} frameloop="demand">
      <color attach="background" args={['#0e1a28']}/><ambientLight intensity={1.5}/><directionalLight position={[3,6,5]} intensity={2.5}/><directionalLight position={[-3,2,-4]} intensity={1.1}/>
      <Grid args={large?[6,6]:[2,2]} cellSize={large ? .5 : .1} sectionSize={large?1:.5} cellColor="#31485d" sectionColor="#4d718d" fadeDistance={large?12:4}/>
-     {children}<OrbitControls makeDefault target={[0,.15,0]} minDistance={.35} maxDistance={large?16:5}/>
+     {children}<ScrollFriendlyOrbit makeDefault target={[0,.15,0]} minDistance={.35} maxDistance={large?16:5}/>
     </Canvas>
-   </Safe3D>
+   </Safe3D></ScrollFriendlyViewport>
   </div>
  </div>;
 }
