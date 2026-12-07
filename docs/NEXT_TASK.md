@@ -16,3 +16,9 @@ Owner instruction: no Meshy generation or expenditure. Preserve PickBot's existi
 - Morphobot mechanical detail refined: tire treads, wheel hubs, fasteners, gears and electronics. Still procedural, not exact CAD or photorealistic verification.
 ## Next
 Independent CAN FD reference trace conformance, complete CAN physical/fault model; expand UART/SPI/I2C, RS485/Modbus/USB and DDS beyond teaching subset; implement Ethernet/TCP/IP, embedded/motor labs; improve mechanical detail using authorized local CAD exports and full browser QA. Original private CAD files have not been copied into public repo. No Meshy calls, merge or deployment.
+
+## Further work
+- Added IPv4/UDP checksum and MQTT 3.1.1 QoS0 packet builder, stepper STEP/DIR/EN ramp experiment and computed PID trajectory; four additional deterministic tests.
+- Added private browser-local self-contained GLB preview to Morphobot; it does not export native SolidWorks or automatically articulate original geometry. Owner-approved original GLB with named parts and calibrated axes is needed for accurate CAD replacement.
+- Chromium smoke passed on commit 3b24800a99a46a09a4210ea151a5bd1eccad4ec8: 80 tests, build, protocol and three project studios at desktop and mobile; run 47883724756, screenshot artifact 16088174206. New all-eight-page smoke coverage and later commits must be checked separately. No claim of manual screenshot visual inspection or physical validation.
+- Remaining: native CAD conversion and precise joint calibration, independent ISO CAN FD conformance, complete advanced protocol coverage (e.g. Ethernet/TCP, USB enumeration, CANopen/J1939/ISO-TP/UDS and real ROS middleware), photorealistic validation. Do not publish original private files. Production deployment not yet performed.
