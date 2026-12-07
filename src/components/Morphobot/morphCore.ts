@@ -20,3 +20,22 @@ export function morphReducer(state: MorphState, action: MorphAction): MorphState
 export function armAngle(progress: number, side: -1 | 1): number {
   return side * Math.PI * Math.max(0, Math.min(1, progress)) / 2;
 }
+
+export type MissionPhase='approach'|'transform-out'|'takeoff'|'cross'|'land'|'transform-in'|'resume'|'complete';
+export interface MorphMission {robot:MorphState;phase:MissionPhase;elapsed:number}
+export const createMorphMission=():MorphMission=>({robot:{...initialMorph,travel:-2.2},phase:'approach',elapsed:0});
+export function missionTick(s:MorphMission):MorphMission{
+ if(s.phase==='complete')return s;
+ let robot={...s.robot},phase:MissionPhase=s.phase;
+ const increment=.05;
+ switch(s.phase){
+  case 'approach': robot.travel=Math.min(-1.55,robot.travel+increment);if(robot.travel>=-1.55)phase='transform-out';break;
+  case 'transform-out': robot=morphReducer(robot,{type:'transform',progress:Math.min(1,robot.progress+.04)});if(robot.progress===1)phase='takeoff';break;
+  case 'takeoff': robot=morphReducer(robot,{type:'altitude',altitude:Math.min(1.4,robot.altitude+increment)});if(robot.altitude>=1.4)phase='cross';break;
+  case 'cross': robot.travel=Math.min(1.55,robot.travel+increment);if(robot.travel>=1.55)phase='land';break;
+  case 'land': robot=morphReducer(robot,{type:'altitude',altitude:Math.max(0,robot.altitude-increment)});if(robot.altitude===0)phase='transform-in';break;
+  case 'transform-in': robot=morphReducer(robot,{type:'transform',progress:Math.max(0,robot.progress-.04)});if(robot.progress===0)phase='resume';break;
+  case 'resume': robot.travel=Math.min(2.2,robot.travel+increment);if(robot.travel>=2.2)phase='complete';break;
+ }
+ return {robot,phase,elapsed:s.elapsed+.1};
+}
