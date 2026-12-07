@@ -46,7 +46,9 @@ try{
     const live=page.locator('canvas').last();await live.waitFor({timeout:30000});await live.scrollIntoViewIfNeeded();
    }else{
     const title=page.locator('#pickbot-interactive-title');await title.waitFor({timeout:30000});await title.scrollIntoViewIfNeeded();
+    await page.getByRole('button',{name:'Launch interactive 3D'}).click();
     await page.locator('canvas').first().waitFor({timeout:30000});
+    await page.getByText('Loading PickBot model…',{exact:true}).waitFor({state:'hidden',timeout:60000});
    }
    await page.waitForTimeout(500);
    await page.screenshot({path:'browser-evidence/'+id+'-'+width+'.png'});
