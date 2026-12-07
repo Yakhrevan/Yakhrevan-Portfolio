@@ -27,5 +27,5 @@ export function ScrollFriendlyViewport({children}:{children:ReactNode}){
 }
 export function ScrollFriendlyOrbit(props:ComponentProps<typeof OrbitControls>){
  const enabled=useContext(Interaction);
- return <OrbitControls {...props} enabled={enabled} enableZoom={enabled&&props.enableZoom!==false} autoRotate={enabled&&props.autoRotate} />;
+ return <OrbitControls {...props} enabled={enabled} enableZoom={enabled&&props.enableZoom!==false} />;
 }
