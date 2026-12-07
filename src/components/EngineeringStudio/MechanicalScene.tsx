@@ -7,13 +7,13 @@ import type { ReactNode } from 'react';
 export type Part='chassis'|'wheels'|'motors'|'controller'|'battery'|'lidar'|'caster';
 const colors={metal:'#9aa9b5',frame:'#223449',blue:'#3673ad',tire:'#161c24',orange:'#f28c2e',pcb:'#237453'};
 function Block({size,at,color,selected=false}: {size:[number,number,number];at:[number,number,number];color:string;selected?:boolean}){
- return <mesh position={at} castShadow receiveShadow><boxGeometry args={size}/><meshStandardMaterial color={color} metalness={.35} roughness={.48} emissive={selected?'#155e75':'#000000'} emissiveIntensity={selected?.8:0}/></mesh>;
+ return <mesh position={at} castShadow receiveShadow><boxGeometry args={size}/><meshStandardMaterial color={color} metalness={.35} roughness={.48} emissive={selected?'#155e75':'#000000'} emissiveIntensity={selected ? .8 : 0}/></mesh>;
 }
 function Cylinder({r,h,at,color,rotation=[0,0,0],selected=false}: {r:number;h:number;at:[number,number,number];color:string;rotation?:[number,number,number];selected?:boolean}){
- return <mesh position={at} rotation={rotation} castShadow receiveShadow><cylinderGeometry args={[r,r,h,32]}/><meshStandardMaterial color={color} metalness={.35} roughness={.48} emissive={selected?'#155e75':'#000000'} emissiveIntensity={selected?.8:0}/></mesh>;
+ return <mesh position={at} rotation={rotation} castShadow receiveShadow><cylinderGeometry args={[r,r,h,32]}/><meshStandardMaterial color={color} metalness={.35} roughness={.48} emissive={selected?'#155e75':'#000000'} emissiveIntensity={selected ? .8 : 0}/></mesh>;
 }
 export function MobileAssembly({left=0,right=0,explode=0,selected,variant='diff',heading=0,position=[0,0,0]}:{left?:number;right?:number;explode?:number;selected?:Part;variant?:'diff'|'amr'|'ev';heading?:number;position?:[number,number,number]}){
- const amr=variant==='amr',ev=variant==='ev',wheelZ=.24,span=amr||ev?.34:.18;
+ const amr=variant==='amr',ev=variant==='ev',wheelZ=.24,span=amr||ev ? .34 : .18;
  const wheelR=.08,bodyY=.115;
  const wheelPairs=ev?[-.18,.18]:[0];
  return <group position={position} rotation={[0,heading,0]}>
@@ -50,7 +50,7 @@ export function StudioCanvas({children,large=false}:{children:ReactNode;large?:b
    <Safe3D fallback={<p className="p-8 text-sm text-slate-200">3D unavailable. Numerical simulation controls remain usable.</p>}>
     <Canvas key={view} camera={{position:large?[4,4,4]:[.95,.7,.85],fov:46,near:.01,far:100}} dpr={[1,1.5]} frameloop="demand">
      <color attach="background" args={['#0e1a28']}/><ambientLight intensity={1.5}/><directionalLight position={[3,6,5]} intensity={2.5}/><directionalLight position={[-3,2,-4]} intensity={1.1}/>
-     <Grid args={large?[6,6]:[2,2]} cellSize={large?.5:.1} sectionSize={large?1:.5} cellColor="#31485d" sectionColor="#4d718d" fadeDistance={large?12:4}/>
+     <Grid args={large?[6,6]:[2,2]} cellSize={large ? .5 : .1} sectionSize={large?1:.5} cellColor="#31485d" sectionColor="#4d718d" fadeDistance={large?12:4}/>
      {children}<OrbitControls makeDefault target={[0,.15,0]} minDistance={.35} maxDistance={large?16:5}/>
     </Canvas>
    </Safe3D>
@@ -67,7 +67,7 @@ export function IrrigationAssembly({tank,moisture,pump}:{tank:number;moisture:nu
   <Block size={[2,.035,.045]} at={[.37,.23,-.55]} color="#7893a5"/>
   {[-.3,.3,.9].map(x=><group key={x}><Block size={[.035,.035,1.15]} at={[x,.23,.02]} color="#7893a5"/>
    {[-.4,0,.4].map(z=><group key={z} position={[x,.14,z]}><Cylinder r={.025} h={.22} at={[0,.11,0]} color="#479b50"/>
-    {[-1,1].map(side=><mesh key={side} position={[side*.045,.16,0]} rotation={[0,0,side*-.65]}><sphereGeometry args={[.08,12,8]}/><meshStandardMaterial color="#39924f"/><group scale={[1,.35,.6]}/></mesh>)}
+    {[-1,1].map(side=><mesh key={side} position={[side*.045,.16,0]} rotation={[0,0,side*-.65]} scale={[1,.35,.6]}><sphereGeometry args={[.08,12,8]}/><meshStandardMaterial color="#39924f"/></mesh>)}
    </group>)}
    {pump&&drops.map(i=><mesh key={i} position={[x,.18+(i%2)*.025,-.5+i*.16]}><sphereGeometry args={[.018,8,8]}/><meshStandardMaterial color="#38bdf8" emissive="#0e7490"/></mesh>)}
   </group>)}
