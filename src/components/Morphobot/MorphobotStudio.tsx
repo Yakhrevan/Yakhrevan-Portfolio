@@ -11,10 +11,13 @@ function Ring({ side, z, state, rotorAngle }: { side: -1 | 1; z: number; state: 
     <mesh position={[side * 0.29, 0, 0]}><boxGeometry args={[0.58,0.12,0.18]}/><meshStandardMaterial color="#25374a" metalness={0.55} roughness={0.45}/></mesh>
     <group position={[side * 0.64, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
       <group rotation={[0,0,wheelSpin]}>
-        <mesh><torusGeometry args={[0.54,0.045,12,64]}/><meshStandardMaterial color="#245db5" metalness={0.5} roughness={0.38}/></mesh>
+        <mesh><torusGeometry args={[0.54,0.045,16,96]}/><meshStandardMaterial color="#1a2635" metalness={0.2} roughness={0.8}/></mesh>
+        {[-1,1].map(face=><mesh key={face} position={[0,0,face*.028]}><torusGeometry args={[.50,.018,8,64]}/><meshStandardMaterial color="#3b77bf" metalness={.65} roughness={.28}/></mesh>)}
+        {Array.from({length:24},(_,i)=><group key={'tread'+i} rotation={[0,0,i*Math.PI/12]}><mesh position={[.557,0,0]}><boxGeometry args={[.05,.028,.085]}/><meshStandardMaterial color="#141c26" roughness={.9}/></mesh></group>)} 
         {Array.from({length:3}, (_, i) => <group key={i} rotation={[0,0,i*Math.PI*2/3]}><mesh position={[0.27,0,0]}><boxGeometry args={[0.54,0.065,0.045]}/><meshStandardMaterial color="#245db5"/></mesh></group>)}
       </group>
-      <mesh rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[0.11,0.11,0.15,24]}/><meshStandardMaterial color="#a4acb8" metalness={0.8} roughness={0.3}/></mesh>
+      <mesh rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[0.11,0.11,0.15,32]}/><meshStandardMaterial color="#a4acb8" metalness={0.8} roughness={0.3}/></mesh>
+      {Array.from({length:8},(_,i)=><mesh key={'bolt'+i} position={[Math.cos(i*Math.PI/4)*.081,Math.sin(i*Math.PI/4)*.081,.081]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[.012,.012,.018,6]}/><meshStandardMaterial color="#273142" metalness={.8}/></mesh>)}
       <group position={[0,0,0.1]} rotation={[0,0, state.mode === 'flight' ? rotorAngle : 0]}>
         {[0,1,2].map(i=><group key={i} rotation={[0,0,i*Math.PI*2/3]}><mesh position={[0.22,0,0]}><boxGeometry args={[0.42,0.095,0.025]}/><meshStandardMaterial color="#24272d"/></mesh></group>)}
       </group>
@@ -23,12 +26,18 @@ function Ring({ side, z, state, rotorAngle }: { side: -1 | 1; z: number; state: 
 }
 function Robot({ state, exploded, rotorAngle }: { state: MorphState; exploded: boolean; rotorAngle: number }) {
   const spread = exploded ? 0.35 : 0;
-  return <group position={[0,0.43 + state.altitude,state.travel]}>
+  return <group position={[0,0.45 + state.altitude,state.travel]}>
     <mesh><boxGeometry args={[0.75,0.28,1.32]}/><meshStandardMaterial color="#252932" metalness={0.4}/></mesh>
     {([-1,1] as const).map(side=><mesh key={side} position={[side*(0.39+spread),0.18,0]}><boxGeometry args={[0.07,0.55,1.3]}/><meshStandardMaterial color="#343c48" metalness={0.45}/></mesh>)}
     <mesh position={[0,-0.18-spread,0.05]}><boxGeometry args={[0.46,0.17,0.68]}/><meshStandardMaterial color="#4b5563"/></mesh>
     <mesh position={[0,0.29+spread,-0.24]}><boxGeometry args={[0.44,0.06,0.44]}/><meshStandardMaterial color="#22664a"/></mesh>
     <mesh position={[0,0.34+spread,-0.24]}><boxGeometry args={[0.15,0.04,0.15]}/><meshStandardMaterial color="#1f2937"/></mesh>
+    {[-1,1].map(side=><group key={'detail'+side}>
+      {[-.48,.48].map(z=><mesh key={z} position={[side*.42,.41,z]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[.025,.025,.028,6]}/><meshStandardMaterial color="#b3beca" metalness={.8}/></mesh>)}
+      <mesh position={[side*.43,.27,0]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[.115,.115,.042,32]}/><meshStandardMaterial color="#8b99a6" metalness={.7}/></mesh>
+      <group position={[side*.43,.295,0]} rotation={[0,state.progress*Math.PI*side,0]}>{Array.from({length:16},(_,i)=><group key={i} rotation={[0,i*Math.PI/8,0]}><mesh position={[.12,0,0]}><boxGeometry args={[.035,.035,.026]}/><meshStandardMaterial color="#9aa9b6" metalness={.7}/></mesh></group>)}</group>
+    </group>)}
+    {Array.from({length:6},(_,i)=><mesh key={'pin'+i} position={[.19,.34+spread,-.42+i*.05]}><boxGeometry args={[.025,.018,.012]}/><meshStandardMaterial color="#c6a04b" metalness={.75}/></mesh>)}
     <mesh position={[0,0.12,0.73+spread]}><boxGeometry args={[0.7,0.15,0.13]}/><meshStandardMaterial color="#245db5"/></mesh>
     {[-0.21,0,0.21].map(x=><mesh key={x} position={[x,0.12,0.805+spread]}><sphereGeometry args={[0.05,16,12]}/><meshStandardMaterial color="#0f172a" roughness={0.1}/></mesh>)}
     {([-1,1] as const).map(side=><group key={side}>
