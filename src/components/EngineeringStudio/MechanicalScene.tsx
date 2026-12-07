@@ -57,19 +57,19 @@ export function StudioCanvas({children,large=false}:{children:ReactNode;large?:b
   </div>
  </div>;
 }
-export function IrrigationAssembly({tank,moisture,pump}:{tank:number;moisture:number;pump:boolean}){
+export function IrrigationAssembly({tank,moisture,pump,time}:{tank:number;moisture:number;pump:boolean;time:number}){
  const drops=useMemo(()=>Array.from({length:7},(_,i)=>i),[]);
  return <group>
   <Block size={[3,.14,2]} at={[0,.07,0]} color={moisture>45?'#3e4131':'#755438'}/>
-  <Block size={[.6,.8,.6]} at={[-1,.53,-.55]} color="#385b70"/>
-  <Block size={[.54,.006,.54]} at={[-1,.14+.7*tank/60,-.55]} color="#38bdf8"/>
+  <mesh position={[-1,.53,-.55]}><boxGeometry args={[.6,.8,.6]}/><meshStandardMaterial color="#385b70" transparent opacity={.25} depthWrite={false}/></mesh>
+  {tank>0&&<mesh position={[-1,.14+.35*tank/60,-.55]}><boxGeometry args={[.54,.7*tank/60,.54]}/><meshStandardMaterial color="#38bdf8" transparent opacity={.65}/></mesh>}
   <Cylinder r={.10} h={.27} at={[-.55,.26,-.55]} color={pump?'#29a36b':'#475569'} rotation={[0,0,Math.PI/2]}/>
   <Block size={[2,.035,.045]} at={[.37,.23,-.55]} color="#7893a5"/>
   {[-.3,.3,.9].map(x=><group key={x}><Block size={[.035,.035,1.15]} at={[x,.23,.02]} color="#7893a5"/>
    {[-.4,0,.4].map(z=><group key={z} position={[x,.14,z]}><Cylinder r={.025} h={.22} at={[0,.11,0]} color="#479b50"/>
     {[-1,1].map(side=><mesh key={side} position={[side*.045,.16,0]} rotation={[0,0,side*-.65]} scale={[1,.35,.6]}><sphereGeometry args={[.08,12,8]}/><meshStandardMaterial color="#39924f"/></mesh>)}
    </group>)}
-   {pump&&drops.map(i=><mesh key={i} position={[x,.18+(i%2)*.025,-.5+i*.16]}><sphereGeometry args={[.018,8,8]}/><meshStandardMaterial color="#38bdf8" emissive="#0e7490"/></mesh>)}
+   {pump&&drops.map(i=><mesh key={i} position={[x,.18+((i+time)%3)*.018,-.5+((i*.16+time*.07)%1.1)]}><sphereGeometry args={[.018,8,8]}/><meshStandardMaterial color="#38bdf8" emissive="#0e7490"/></mesh>)}
   </group>)}
   <Block size={[.12,.4,.14]} at={[1.25,.30,.55]} color={colors.pcb}/>
   <Cylinder r={.012} h={.32} at={[1.25,.22,.55]} color={colors.metal}/>
