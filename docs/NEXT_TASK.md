@@ -1,5 +1,14 @@
-# Engineering studio checkpoint
-Baseline main: 97ffa9dfa6135e044d5ce88923429bfb9b298ca7 (PR #5 merged; push workflow 47620431801 successful).
-Branch: feature/v9-can-transmission-state.
-M6 increment: Classical CAN queued retry experiment, six test cases, error flag/delimiter and bus-off recovery. This is a limited educational model, not ISO conformance. Current branch build, tests and browser checks require verification.
-Next: independently validate ISO FD CRC/stuff-count serialization using trusted traces; extend multi-node errors and physical timing; then implement M7 UART/SPI/I2C without removing existing sections. No production merge/deploy. Meshy balance observed 1060; no credits spent; reject tracked concept as actual Morphobot geometry.
+# Engineering Studio checkpoint — Meshy-free project laboratories
+Baseline main: 91d766d94b9d4dc61b7560ad78e34d3d705d3de8 (Classical CAN, FD and transmission state modules present).
+Branch: feature/v9-articulated-project-studios.
+Owner instruction: no Meshy generation or expenditure. Preserve PickBot's existing calibrated parts. Prefer authorized original CAD or deterministic procedural models; label unmeasured geometry.
+## This increment
+- Differential drive project: separate wheel and shaft geometry, integrated wheel angles, exact constant-twist kinematics, exploded inspection, stop interlock, telemetry export.
+- EV fleet: schematic vehicle, SOC/thermal/charging experiment.
+- Smart irrigation: schematic pump/tank/soil/pipe visualization, synthetic moisture and water balance.
+- Existing navigation and robot control center: optional live-state 3D robot views, nearby obstacles/racks and mission route; existing map and reducers preserved. Distance-based wheel rotation in these two views is illustrative.
+- Morphobot and GCS: deterministic seven-stage obstacle demo, manual-mode interlock, original design-inspired model retained. Not a collision-certified or physical flight model.
+- Existing PickBot untouched.
+- Six new project-core tests and one Morphobot mission regression test. CI and browser QA must be checked against actual results.
+## Next
+Independent CAN FD reference trace conformance, complete CAN physical/fault model; implement UART/SPI/I2C, RS485/Modbus/USB, networking/DDS, embedded/motor labs; improve mechanical detail using authorized local CAD exports and full browser QA. Original private CAD files have not been copied into public repo. No Meshy calls, merge or deployment.
