@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { MobileAssembly, StudioCanvas, IrrigationAssembly } from './MechanicalScene';
 import type { Part } from './MechanicalScene';
 import { DT, driveStep, initialDrive, wheelRates, fleetStep, initialFleet, irrigationStep, initialIrrigation } from './projectCore';
@@ -13,7 +13,7 @@ function Stats({values}:{values:[string,string][]}){
 function exportReport(name:string,data:unknown){
  const blob=new Blob([JSON.stringify({scope:'Browser-local illustrative simulation; not measured hardware data',data},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name+'.json';a.click();window.setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-function Frame({title,children}:{title:string;children:React.ReactNode}){
+function Frame({title,children}:{title:string;children:ReactNode}){
  return <section className="mt-12 space-y-4 rounded-2xl border border-slate-700 bg-slate-950 p-4 text-slate-100 sm:p-6" aria-label={title}><p className="font-mono text-xs uppercase tracking-widest text-sky-400">Engineering Studio / Browser simulation</p><h2 className="text-2xl font-bold">{title}</h2><p className="text-sm text-slate-300">Original procedural 3D geometry, not manufacturing CAD. All control and telemetry are calculated locally; no hardware is connected.</p>{children}</section>;
 }
 export function DifferentialStudio(){
@@ -43,7 +43,7 @@ export function FleetStudio(){
 export function IrrigationStudio(){
  const [s,setS]=useState(initialIrrigation),[threshold,setThreshold]=useState(45),[evap,setEvap]=useState(.4),[auto,setAuto]=useState(true),[manual,setManual]=useState(false),[running,setRunning]=useState(false);
  useEffect(()=>{if(!running)return;const timer=window.setInterval(()=>setS(p=>irrigationStep(p,threshold,evap,auto,manual,1)),250);return ()=>window.clearInterval(timer)},[running,threshold,evap,auto,manual]);
- return <Frame title="Smart irrigation · sensor-to-actuator lab"><StudioCanvas large><IrrigationAssembly tank={s.tank} moisture={s.moisture} pump={s.pump}/></StudioCanvas>
+ return <Frame title="Smart irrigation · sensor-to-actuator lab"><StudioCanvas large><IrrigationAssembly tank={s.tank} moisture={s.moisture} pump={s.pump} time={s.time}/></StudioCanvas>
  <div className="grid gap-3 sm:grid-cols-2"><Range label="Moisture threshold (%)" value={threshold} min={15} max={80} step={1} onChange={setThreshold}/><Range label="Evaporation (%/min)" value={evap} min={0} max={3} step={.1} onChange={setEvap}/></div>
  <div className="flex flex-wrap gap-3 text-sm"><label><input type="checkbox" checked={auto} onChange={e=>setAuto(e.target.checked)}/> Automatic hysteresis control</label><label><input type="checkbox" checked={manual} disabled={auto} onChange={e=>setManual(e.target.checked)}/> Manual pump request</label></div>
  <div className="flex flex-wrap gap-2"><button type="button" className={btn} onClick={()=>setRunning(a=>!a)}>{running?'Pause':'Run 4×'}</button><button type="button" className={btn} onClick={()=>{setRunning(false);setS(p=>irrigationStep(p,threshold,evap,auto,manual,1))}}>Step 1 s</button><button type="button" className={btn} onClick={()=>setS(p=>({...p,tank:60}))}>Refill virtual tank</button><button type="button" className={btn} onClick={()=>{setRunning(false);setS(initialIrrigation)}}>Reset</button><button type="button" className={btn} onClick={()=>exportReport('irrigation',s)}>Export</button></div>
