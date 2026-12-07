@@ -11,6 +11,8 @@ try{
   page.on('pageerror',err=>errors.push(err.message));
   await page.goto(base+'#protocol-lab',{waitUntil:'domcontentloaded'});
   await page.locator('#protocol-lab').scrollIntoViewIfNeeded();
+  assert.equal(await page.locator('canvas').count(),0,'Passive browsing must not mount any WebGL canvas');
+  await page.getByRole('button',{name:'Open Protocol Lab',exact:true}).click();
   await page.getByRole('heading',{name:'Embedded protocol laboratory'}).waitFor({timeout:30000});
   const lab=page.locator('#protocol-lab');
   await lab.getByRole('button',{name:'Next step',exact:true}).click();
@@ -28,6 +30,17 @@ try{
    const h=page.getByRole('heading',{name:heading,exact:true});await h.waitFor({timeout:30000});await h.scrollIntoViewIfNeeded();
    const section=page.getByRole('region',{name:heading,exact:true});await section.locator('canvas').waitFor({timeout:30000});
    await page.waitForTimeout(500);
+   const canvas=section.locator('canvas');
+   await canvas.scrollIntoViewIfNeeded();
+   const bounds=await canvas.boundingBox();
+   assert.ok(bounds);
+   const before=await page.evaluate(()=>scrollY);
+   await page.mouse.move(bounds.x+bounds.width/2,bounds.y+bounds.height/2);
+   await page.mouse.wheel(0,240);
+   await page.waitForFunction(y=>scrollY>y+20,before,{timeout:5000});
+   const toggle=section.getByRole('button',{name:'Enable 3D controls',exact:true});
+   await toggle.click();
+   await section.getByRole('button',{name:'Release 3D controls',exact:true}).click();
    const usable=await section.locator('canvas').evaluate(c=>c.width>0&&c.height>0);
    assert.ok(usable,'Canvas has no dimensions: '+id);
    const step=section.getByRole('button',{name:/^Step /});await step.click();
@@ -53,6 +66,11 @@ try{
    await page.waitForTimeout(500);
    await page.screenshot({path:'browser-evidence/'+id+'-'+width+'.png'});
   }
+  await page.goto(base+'#lab',{waitUntil:'domcontentloaded'});
+  await page.getByRole('button',{name:'Open Robot Lab',exact:true}).click();
+  await page.locator('#lab canvas').waitFor({timeout:30000});
+  await page.getByRole('button',{name:'Close Robot Lab',exact:true}).click();
+  await page.locator('#lab canvas').waitFor({state:'detached'});
   await page.close();
  }
  assert.deepEqual(errors,[],'Unhandled browser errors');
