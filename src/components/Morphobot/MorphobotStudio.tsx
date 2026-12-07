@@ -1,3 +1,4 @@
+import { LocalCadViewer } from './LocalCadViewer';
 import { useEffect, useReducer, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls, Grid } from '@react-three/drei';
@@ -123,6 +124,7 @@ export function MorphobotStudio({ groundStation = false }: { groundStation?: boo
     </div>
     <div className="mt-5 flex flex-wrap gap-2">{Object.keys(details).map(key=><button type="button" key={key} aria-pressed={selected===key} className={'rounded border px-3 py-2 text-sm capitalize '+(selected===key?'border-sky-400 bg-sky-950':'border-slate-700')} onClick={()=>setSelected(key)}>{key}</button>)}</div>
     <p className="mt-3 text-sm text-slate-300">{details[selected]}</p>
+    <LocalCadViewer />
     <h3 className="mt-5 font-bold">Command and telemetry architecture</h3>
     <div className="mt-3 flex flex-wrap gap-2">
       {(['command','telemetry','video'] as const).map(mode=><button key={mode} type="button" aria-pressed={flow===mode} onClick={()=>{setFlow(mode);setFlowStep(0);setFlowPlaying(false)}} className={'rounded border p-2 text-xs capitalize '+(flow===mode?'border-sky-400':'border-slate-700')}>{mode}</button>)}
