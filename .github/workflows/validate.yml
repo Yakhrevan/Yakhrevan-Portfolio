@@ -44,9 +44,9 @@ jobs:
 
       - name: Browser smoke tests (desktop and mobile)
         run: |
-          npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/portfolio-preview.log 2>&1 &
-          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
-          node scripts/browser-studio-smoke.mjs
+          npm run preview -- --host 127.0.0.1 --port 4173 --base /Yakhrevan-Portfolio/ > /tmp/portfolio-preview.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/Yakhrevan-Portfolio/ >/dev/null && break; sleep 1; done
+          PORTFOLIO_URL=http://127.0.0.1:4173/Yakhrevan-Portfolio/ node scripts/browser-studio-smoke.mjs
 
       - name: Upload browser evidence
         if: always()
