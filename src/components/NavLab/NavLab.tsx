@@ -1,3 +1,4 @@
+import { LiveRobotView } from '../EngineeringStudio/LiveRobotView';
 import { useEffect, useMemo, useReducer, useState, type MouseEvent } from 'react';
 import {
   Activity, AlertTriangle, CheckCircle2, CircleDot, Crosshair, Gauge, MapPin,
@@ -294,6 +295,7 @@ export function NavLab() {
         </div>
       </section>
 
+      <LiveRobotView pose={state.robot} distance={state.distanceTraveled} route={state.route} obstacles={state.obstacles} scan={scan} speed={state.command.linear}/>
       <section className="grid gap-4 md:grid-cols-3" aria-label="Simulation engineering notes">
         <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="mb-3 flex items-center gap-2 text-sm font-extrabold text-brand-navy"><Route className="h-4 w-4 text-brand-blue" /> 01 / Planner</div>
