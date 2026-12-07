@@ -1,8 +1,10 @@
+import { ScrollFriendlyViewport, ScrollFriendlyOrbit } from '../components/ScrollFriendlyViewport';
+import { useViewportActivity } from '../hooks/useViewportActivity';
 import { SafeEnv, Safe3D } from '../components/SafeEnv';
-import { Suspense, useState, useEffect, useMemo } from 'react';
+import { Suspense, useState, useEffect, useMemo, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { Canvas } from '@react-three/fiber';
-import { OrbitControls, Grid, ContactShadows, Html } from '@react-three/drei';
+import { Grid, ContactShadows, Html } from '@react-three/drei';
 import { Loader2, RotateCcw } from 'lucide-react';
 import { useGLTF, useAnimations } from '@react-three/drei';
 import * as THREE from 'three';
@@ -115,9 +117,11 @@ function Loading() {
 
 export function RobotLab() {
   const [clip, setClip] = useState('Idle_15');
-  const [autoRotate, setAutoRotate] = useState(true);
+  const [autoRotate, setAutoRotate] = useState(false);
   const [clips, setClips] = useState<{ id: string; label: string }[]>([]);
 
+  const {ref,active}=useViewportActivity<HTMLDivElement>();
+  const onClipsLoaded=useCallback((names:string[])=>setClips(names.map(id=>({id,label:CLIP_LABELS[id]||id}))),[]);
   return (
     <section aria-label="Interactive 3D Robot Lab" className="py-12 lg:py-24 bg-brand-navy text-white relative overflow-hidden">
       {/* Subtle background gradient */}
@@ -136,7 +140,7 @@ export function RobotLab() {
             Explore the <span className="text-brand-sky">Robot</span> · 360°
           </h2>
           <p className="mt-3 text-slate-400 max-w-xl">
-            Drag to orbit, scroll to zoom, and try the animation clips.
+            Enable 3D controls to orbit and zoom; release them to scroll the page normally. Try the animation clips.
           </p>
         </motion.div>
 
@@ -149,10 +153,10 @@ export function RobotLab() {
           className="mt-10 grid lg:grid-cols-[1fr_240px] gap-6"
         >
           {/* 3D Viewport */}
-          <div className="relative h-[440px] sm:h-[520px] lg:h-[560px] rounded-3xl overflow-hidden border border-white/10 bg-black/30">
-            <Safe3D><Canvas
+          <div ref={ref} className="relative h-[440px] sm:h-[520px] lg:h-[560px] rounded-3xl overflow-hidden border border-white/10 bg-black/30">
+            <ScrollFriendlyViewport><Safe3D><Canvas frameloop={active?'always':'never'}
               camera={{ position: [0, 1.4, 4.2], fov: 36 }}
-              dpr={[1, 2]}
+              dpr={[1, 1.25]}
               shadows
               gl={{ antialias: true, alpha: true }}
             >
@@ -162,9 +166,7 @@ export function RobotLab() {
               <pointLight position={[0, -1, 1]} intensity={0.3} color="#38BDF8" distance={5} />
 
               <Suspense fallback={<Loading />}>
-                <AnimationDetector onClipsLoaded={(clipNames) => {
-                  setClips(clipNames.map(id => ({ id, label: CLIP_LABELS[id] || id })));
-                }} />
+                <AnimationDetector onClipsLoaded={onClipsLoaded} />
                 <LabRobot clipName={clip} position={[0, -1, 0]} />
                 <SafeEnv />
                 <ContactShadows
@@ -173,6 +175,8 @@ export function RobotLab() {
                   blur={2.4}
                   far={3}
                   color="#000000"
+                  frames={1}
+                  resolution={128}
                 />
               </Suspense>
 
@@ -185,7 +189,7 @@ export function RobotLab() {
                 infiniteGrid
               />
 
-              <OrbitControls
+              <ScrollFriendlyOrbit
                 autoRotate={autoRotate}
                 autoRotateSpeed={1.2}
                 enablePan={false}
@@ -196,7 +200,7 @@ export function RobotLab() {
                 maxPolarAngle={1.5}
                 target={[0, 0.2, 0]}
               />
-            </Canvas></Safe3D>
+            </Canvas></Safe3D></ScrollFriendlyViewport>
 
             {/* Controls overlay */}
             <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between">
