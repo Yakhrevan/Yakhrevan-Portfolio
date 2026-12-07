@@ -4,7 +4,7 @@
 
 @layer base {
   html {
-    scroll-behavior: smooth;
+    scroll-behavior: auto;
     font-size: 15px;
   }
   body {
@@ -118,3 +118,7 @@
 img { max-width: 100%; height: auto; }
 .h2 { text-wrap: balance; }
 section { overflow-x: clip; }
+
+/* Preserve native wheel and touch scrolling over 3D viewports by default. */
+[data-orbit-interactive="false"], [data-orbit-interactive="false"] canvas, [data-orbit-interactive="false"] canvas > *, [data-orbit-interactive="false"] > div { touch-action: pan-y !important; }
+[data-orbit-interactive="true"] canvas { touch-action: none; }
