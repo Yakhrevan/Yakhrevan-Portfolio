@@ -42,18 +42,6 @@ export default function App() {
     return () => window.removeEventListener('popstate', handleBackForward);
   }, []);
 
-  useEffect(() => {
-    const enableCompanionAfterEngagement = () => {
-      const canShow = window.matchMedia('(min-width: 1024px) and (prefers-reduced-motion: no-preference)').matches;
-      if (canShow && window.scrollY > window.innerHeight * 1.5) {
-        setShowCompanion(true);
-        window.removeEventListener('scroll', enableCompanionAfterEngagement);
-      }
-    };
-    enableCompanionAfterEngagement();
-    window.addEventListener('scroll', enableCompanionAfterEngagement, { passive: true });
-    return () => window.removeEventListener('scroll', enableCompanionAfterEngagement);
-  }, []);
 
   const openProject = (project: Project) => {
     const url = new URL(window.location.href);
@@ -69,7 +57,7 @@ export default function App() {
     url.hash = 'projects';
     window.history.pushState({}, '', url);
     setSelectedProject(null);
-    requestAnimationFrame(() => document.getElementById('projects')?.scrollIntoView());
+    requestAnimationFrame(() => document.getElementById('projects')?.scrollIntoView({behavior:'instant'}));
   };
 
   return (
@@ -89,9 +77,10 @@ export default function App() {
           <Navbar />
           {showCompanion && (
             <Suspense fallback={null}>
-              <ScrollCompanion sectionIds={[...SECTION_IDS]} />
+              <ScrollCompanion sectionIds={SECTION_IDS} />
             </Suspense>
           )}
+          <button type="button" aria-pressed={showCompanion} className="fixed bottom-3 right-3 z-40 rounded-full border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-brand-navy shadow-sm" onClick={()=>setShowCompanion(v=>!v)}>{showCompanion?'Hide companion':'Show companion'}</button>
           <main>
             <Hero />
             <Projects onProjectClick={openProject} />
