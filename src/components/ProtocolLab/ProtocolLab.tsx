@@ -1,3 +1,4 @@
+import { AdvancedProtocolLab } from './AdvancedProtocolLab';
 import { SystemsLab } from './SystemsLab';
 import { useEffect,useMemo,useState } from 'react';
 import { uart,spi,i2c,modbus,usbData,parseHex,hex,qosExperiment } from './protocolCore';
@@ -65,5 +66,5 @@ export function ProtocolLab(){
  <p className="break-all font-mono text-xs">{hex(trace.bytes)||'No bytes'}</p><p role="status" className="text-sm font-semibold">{trace.result}</p>{kind==='UART'&&<p className="text-xs text-slate-400">Bit duration {(1e6/baud).toFixed(2)} µs; waveform playback is slowed for learning.</p>}</>}
  <button type="button" className={btn} onClick={download}>Export experiment JSON</button>
  <p className="text-sm text-slate-300">{notes[kind]}</p><a className="text-sm text-sky-300 underline" href={links[kind]} target="_blank" rel="noreferrer">Technical reference</a>
- </div></div><SystemsLab /></div></section>;
+ </div></div><SystemsLab /><AdvancedProtocolLab /></div></section>;
 }
