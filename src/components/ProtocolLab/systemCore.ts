@@ -31,7 +31,7 @@ export function stepperTick(s:MotorState,targetRpm:number,microstep:number,dt:nu
  const rpm=enabled?s.rpm+Math.max(-120*dt,Math.min(120*dt,target-s.rpm)):0;
  const pulses=rpm/60*200*microstep*dt;
  const steps=s.steps+pulses;
- return {angle:steps/(200*microstep)*2*Math.PI,rpm,elapsed:s.elapsed+dt,steps};
+ return {angle:s.angle+rpm/60*dt*2*Math.PI,rpm,elapsed:s.elapsed+dt,steps};
 }
 export function pidResponse(kp:number,ki:number,kd:number,target:number){
  let position=0,velocity=0,integral=0,prior=target;
