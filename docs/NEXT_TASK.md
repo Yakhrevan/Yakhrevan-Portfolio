@@ -10,5 +10,9 @@ Owner instruction: no Meshy generation or expenditure. Preserve PickBot's existi
 - Morphobot and GCS: deterministic seven-stage obstacle demo, manual-mode interlock, original design-inspired model retained. Not a collision-certified or physical flight model.
 - Existing PickBot untouched.
 - Six new project-core tests and one Morphobot mission regression test. CI and browser QA must be checked against actual results.
+## Subsequent increment
+- Six protocol groups implemented: UART, SPI, I2C, RS485/Modbus RTU, USB full-speed DATA packets, ROS 2/DDS QoS. Logical analyzer and deterministic fault experiments; not complete protocol stacks. Six tests including standard CRC vectors.
+- Added desktop/mobile Chromium smoke test workflow with screenshots. CI results must be read from the matching head.
+- Morphobot mechanical detail refined: tire treads, wheel hubs, fasteners, gears and electronics. Still procedural, not exact CAD or photorealistic verification.
 ## Next
-Independent CAN FD reference trace conformance, complete CAN physical/fault model; implement UART/SPI/I2C, RS485/Modbus/USB, networking/DDS, embedded/motor labs; improve mechanical detail using authorized local CAD exports and full browser QA. Original private CAD files have not been copied into public repo. No Meshy calls, merge or deployment.
+Independent CAN FD reference trace conformance, complete CAN physical/fault model; expand UART/SPI/I2C, RS485/Modbus/USB and DDS beyond teaching subset; implement Ethernet/TCP/IP, embedded/motor labs; improve mechanical detail using authorized local CAD exports and full browser QA. Original private CAD files have not been copied into public repo. No Meshy calls, merge or deployment.
