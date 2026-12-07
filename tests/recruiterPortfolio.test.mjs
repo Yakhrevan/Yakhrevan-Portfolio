@@ -47,7 +47,12 @@ test('welcome animation is skippable, while below-fold WebGL stays deferred', ()
   assert.match(app, /showCompanion/);
   assert.match(source('src/components/Splash.tsx'), /Skip intro/);
   assert.match(source('src/components/Splash.tsx'), /window\.setTimeout\(onDone, 2900\)/);
-  assert.match(source('src/components/DeferredSection.tsx'), /IntersectionObserver/);
+  const deferred = source('src/components/DeferredSection.tsx');
+  assert.match(deferred, /useState\(false\)/);
+  assert.match(deferred, /aria-expanded=\{open\}/);
+  assert.match(deferred, /open\?children:null/);
+  assert.match(app, /Show companion/);
+  assert.doesNotMatch(app, /enableCompanionAfterEngagement/);
 });
 
 test('original hero elements and full-sized project cards return without hiding featured evidence', () => {
@@ -202,9 +207,9 @@ test('V8 uses genuine existing media, truthful simulation status and original CV
   assert.match(recruiter, /Yakhrevan_S_Resume\.pdf/);
 });
 
-test('V8 compact viewport keeps the decorative companion present but unobtrusive over project controls', () => {
+test('V9 optional companion stays unobtrusive above its activation button', () => {
   const companion = source('src/components/ScrollCompanion.tsx');
-  assert.match(companion, /pointer-events-none fixed bottom-3 right-2 z-30 h-\[76px\] w-16/);
+  assert.match(companion, /pointer-events-none fixed bottom-14 right-2 z-30 h-\[76px\] w-16/);
   assert.match(companion, /opacity-40 sm:opacity-75 lg:opacity-100/);
   assert.match(companion, /lg:h-\[140px\] lg:w-\[120px\]/);
   assert.match(companion, /<Robot3D/);
