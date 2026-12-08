@@ -47,8 +47,8 @@ const REPOSITORIES = [
 export function GitHubRepos() {
   return (
     <section id="github" className="relative overflow-hidden bg-[#070B16] py-16 text-white lg:py-24">
-      <div className="pointer-events-none absolute -left-40 top-10 h-96 w-96 rounded-full bg-blue-600/20 blur-[120px]" />
-      <div className="pointer-events-none absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-sky-500/10 blur-[120px]" />
+      <div className="pointer-events-none absolute -left-40 top-10 h-96 w-96 rounded-full bg-[radial-gradient(circle,rgba(37,99,235,.20),transparent_70%)]" />
+      <div className="pointer-events-none absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-[radial-gradient(circle,rgba(14,165,233,.10),transparent_70%)]" />
 
       <div className="container-x relative z-10">
         <motion.div
@@ -82,7 +82,7 @@ export function GitHubRepos() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.1 }}
                 transition={{ duration: 0.45, delay: index * 0.07 }}
-                className="group relative flex min-h-[255px] flex-col overflow-hidden rounded-2xl border border-slate-700/80 bg-[#101827] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-blue-400/70 hover:bg-[#13213A] hover:shadow-[0_18px_55px_-20px_rgba(37,99,235,0.65)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400"
+                className="group relative flex min-h-[255px] flex-col overflow-hidden rounded-2xl border border-slate-700/80 bg-[#101827] p-6 transition-colors duration-200 hover:border-blue-400/70 hover:bg-[#13213A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400"
               >
                 <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-600 via-sky-400 to-transparent opacity-80" />
                 <div className="flex items-start justify-between gap-4">

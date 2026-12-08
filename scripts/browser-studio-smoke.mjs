@@ -12,9 +12,9 @@ try{
   await page.goto(base+'#protocol-lab',{waitUntil:'domcontentloaded'});
   await page.locator('#protocol-lab').scrollIntoViewIfNeeded();
   assert.equal(await page.locator('canvas').count(),0,'Passive browsing must not mount any WebGL canvas');
-  // Profile actual browser frame intervals while traversing the closed-lab homepage.
-  // CI software rendering is not a substitute for real-device FPS measurement.
-  const metrics=await page.evaluate(async()=>{
+  // Repeated warm-cache measurements; shared CI scheduling can skew wall-clock frames.
+  await page.evaluate(async()=>{await document.fonts.ready;window.scrollTo({top:0,behavior:'instant'});});
+  const measure=()=>page.evaluate(async()=>{
    const frames=[],tasks=[];
    let observer;
    if(PerformanceObserver.supportedEntryTypes?.includes('longtask')){
@@ -22,8 +22,9 @@ try{
     observer.observe({type:'longtask',buffered:false});
    }
    window.scrollTo({top:0,behavior:'instant'});
-   const start=performance.now(),max=Math.max(0,document.documentElement.scrollHeight-innerHeight);
-   let previous=start;
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+   const max=Math.max(0,document.documentElement.scrollHeight-innerHeight);
+   const start=performance.now();let previous=start;
    await new Promise(resolve=>{
     function frame(now){
      frames.push(now-previous);previous=now;
@@ -38,9 +39,19 @@ try{
    const sorted=frames.slice(1).sort((a,b)=>a-b);
    return {samples:sorted.length,p50FrameMs:sorted[Math.floor(sorted.length*.5)]??null,p95FrameMs:sorted[Math.floor(sorted.length*.95)]??null,framesOver50ms:sorted.filter(x=>x>50).length,longTasks:tasks,canvasCount:document.querySelectorAll('canvas').length};
   });
-  assert.equal(metrics.canvasCount,0,'Scrolling through closed labs must not mount WebGL');
-  await writeFile('browser-evidence/scroll-performance-'+width+'.json',JSON.stringify({environment:'headless Chromium software rendering, reduced motion',width,...metrics},null,2));
-  console.log('SCROLL_METRICS '+JSON.stringify({width,...metrics}));
+  const warmup=await measure();
+  const runs=[];
+  for(let i=0;i<3;i++)runs.push(await measure());
+  const metrics={width,warmup,runs};
+  assert.ok([warmup,...runs].every(m=>m.canvasCount===0),'Scrolling through closed labs must not mount WebGL');
+  await writeFile('browser-evidence/scroll-performance-'+width+'.json',JSON.stringify({environment:'headless Chromium software rendering, reduced motion',...metrics},null,2));
+  console.log('SCROLL_METRICS '+JSON.stringify(metrics));
+  // Filtering retains the original set of skills without layout-animation work.
+  const filters=page.getByRole('group',{name:'Filter engineering skills'});
+  const all=filters.getByRole('button',{name:'All',exact:true});
+  const other=filters.getByRole('button').nth(1);
+  await other.click();assert.equal(await other.getAttribute('aria-pressed'),'true');
+  await all.click();assert.equal(await all.getAttribute('aria-pressed'),'true');
   await page.locator('#protocol-lab').scrollIntoViewIfNeeded();
   await page.getByRole('button',{name:'Open Protocol Lab',exact:true}).click();
   await page.getByRole('heading',{name:'Embedded protocol laboratory'}).waitFor({timeout:30000});

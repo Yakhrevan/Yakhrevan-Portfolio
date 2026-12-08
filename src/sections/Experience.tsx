@@ -14,7 +14,7 @@ export function Experience() {
                 key={e.id}
                 initial={{ opacity: 0, x: -20 }}
                 whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ margin: "-30% 0px -30% 0px" }}
+                viewport={{ once: true, amount: 0.1 }}
                 transition={{ delay: i * 0.08 }}
                 className="pl-8 relative"
               >
@@ -47,7 +47,7 @@ export function Experience() {
         <div className="hidden lg:block relative w-80">
           <div className="sticky top-32 flex flex-col items-center">
             <div className="mb-4 rotate-3 z-10 rounded-2xl border border-brand-sky/20 bg-white/95 px-5 py-3 font-hand text-2xl text-brand-blue shadow-card">Every step counts!</div>
-            <img src={`${import.meta.env.BASE_URL}brand/robot-front.webp`} alt="" aria-hidden="true" loading="lazy" decoding="async" className="w-72 max-h-[27rem] object-contain drop-shadow-xl" />
+            <img src={`${import.meta.env.BASE_URL}brand/robot-front.webp`} alt="" aria-hidden="true" loading="lazy" decoding="async" className="w-72 max-h-[27rem] object-contain" />
           </div>
         </div>
       </div>

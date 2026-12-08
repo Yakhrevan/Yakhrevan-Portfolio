@@ -36,8 +36,8 @@ export function About() {
       className="py-12 lg:py-24 bg-gradient-to-b from-white via-brand-bg/50 to-white relative overflow-hidden"
     >
       {/* Background ambient blobs */}
-      <div className="absolute top-1/3 -left-32 w-96 h-96 bg-brand-sky/8 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-10 right-0 w-96 h-96 bg-brand-blue/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-1/3 -left-32 w-96 h-96 bg-[radial-gradient(circle,rgba(56,189,248,.08),transparent_70%)] rounded-full pointer-events-none" />
+      <div className="absolute bottom-10 right-0 w-96 h-96 bg-[radial-gradient(circle,rgba(37,99,235,.05),transparent_70%)] rounded-full pointer-events-none" />
 
       <div className="container-x relative z-10">
         {/* Section header */}
@@ -70,7 +70,7 @@ export function About() {
           >
             <div className="relative p-6 sm:p-8 rounded-3xl bg-white border border-slate-100 shadow-card group">
               {/* Outer glow on hover */}
-              <div className="absolute -inset-0.5 rounded-[1.8rem] bg-gradient-to-r from-brand-blue/15 via-brand-sky/20 to-brand-orange/10 blur opacity-0 group-hover:opacity-60 transition duration-500 -z-10" />
+              <div className="absolute -inset-0.5 rounded-[1.8rem] bg-gradient-to-r from-brand-blue/15 via-brand-sky/20 to-brand-orange/10 opacity-0 group-hover:opacity-60 transition duration-500 -z-10" />
 
               <div className="flex flex-col sm:flex-row items-center sm:items-start gap-8">
                 {/* Profile Picture */}
