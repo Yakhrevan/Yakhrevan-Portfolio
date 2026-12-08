@@ -12,11 +12,11 @@ try{
  startup.on('request',request=>requested.push(request.url()));
  await startup.goto(base,{waitUntil:'domcontentloaded'});
  await startup.getByRole('button',{name:/Skip intro/}).click();
- await startup.getByRole('region',{name:'Portfolio welcome animation'}).waitFor({state:'hidden'});
+ await startup.getByRole('dialog',{name:'Portfolio welcome animation'}).waitFor({state:'hidden'});
  assert.equal(requested.filter(url=>/\/models\/robot\.glb(?:\?|$)/.test(url)).length,0,'Default welcome must not request the robot GLB');
  await startup.reload({waitUntil:'domcontentloaded'});
  await startup.getByRole('button',{name:'Show companion',exact:true}).waitFor();
- assert.equal(await startup.getByRole('region',{name:'Portfolio welcome animation'}).count(),0,'Intro should not repeat in this tab session');
+ assert.equal(await startup.getByRole('dialog',{name:'Portfolio welcome animation'}).count(),0,'Intro should not repeat in this tab session');
  await startup.close();
  for(const width of [1440,390]){
   const page=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce',deviceScaleFactor:1});
