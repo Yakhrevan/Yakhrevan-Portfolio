@@ -1,3 +1,4 @@
+import {disposeOwnedScene} from '../EngineeringStudio/disposeOwnedScene';
 import { AdaptiveFrameMonitor, QualitySelector, useRenderBudget } from '../EngineeringStudio/RenderQuality';
 import { ScrollFriendlyViewport, ScrollFriendlyOrbit } from '../ScrollFriendlyViewport';
 import { useViewportActivity } from '../../hooks/useViewportActivity';
@@ -44,6 +45,7 @@ function useCompressedModel(): Object3D | null {
 
   useEffect(() => {
     const controller = new AbortController();
+    let owned: Object3D | null = null;
     async function loadModel() {
       const response = await fetch(MODEL_URL, { signal: controller.signal });
       if (!response.ok) throw new Error(`PickBot model request failed (${response.status})`);
@@ -59,7 +61,9 @@ function useCompressedModel(): Object3D | null {
       const parsed = await new Promise<GLTF>((resolve, reject) => {
         loader.parse(buffer, '', resolve, reject);
       });
-      if (!controller.signal.aborted) setScene(parsed.scene);
+      if (controller.signal.aborted) {disposeOwnedScene(parsed.scene);return;}
+      owned=parsed.scene;
+      setScene(owned);
     }
 
     loadModel().catch((reason: unknown) => {
@@ -67,7 +71,7 @@ function useCompressedModel(): Object3D | null {
         setError(reason instanceof Error ? reason : new Error('Unable to open the 3D model.'));
       }
     });
-    return () => controller.abort();
+    return () => {controller.abort();if(owned)disposeOwnedScene(owned);};
   }, []);
 
   if (error) throw error;
