@@ -11,7 +11,7 @@ export function useRenderBudget(){
  return {mode,setMode,effective,budget:QUALITY_BUDGET[effective],onLevel};
 }
 export function QualitySelector({mode,effective,onChange}:{mode:QualityMode;effective:QualityLevel;onChange:(m:QualityMode)=>void}){
- return <label className="absolute bottom-2 left-2 z-20 flex items-center gap-2 rounded-md border border-slate-600 bg-slate-900 px-2 py-1 text-xs text-white">3D quality
+ return <label className="absolute bottom-12 right-2 z-20 flex items-center gap-2 rounded-md border border-slate-600 bg-slate-900 px-2 py-1 text-xs text-white">3D quality
   <select aria-label="3D rendering quality" className="rounded bg-slate-800 p-1" value={mode} onChange={e=>onChange(e.target.value as QualityMode)}>
    <option value="auto">Auto ({effective})</option><option value="low">Performance</option><option value="balanced">Balanced</option><option value="high">High</option>
   </select>
