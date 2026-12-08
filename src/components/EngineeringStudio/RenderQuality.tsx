@@ -1,5 +1,5 @@
-import {useCallback,useEffect,useRef,useState} from 'react';
-import {useFrame} from '@react-three/fiber';
+import {useCallback,useEffect,useLayoutEffect,useRef,useState} from 'react';
+import {useFrame,useThree} from '@react-three/fiber';
 import {initialBudget,QUALITY_BUDGET,updateBudget} from './renderBudget';
 import type {QualityMode,QualityLevel,BudgetState} from './renderBudget';
 
@@ -32,5 +32,16 @@ export function AdaptiveFrameMonitor({active,mode,onLevel}:{active:boolean;mode:
   if(next.level!==state.current.level)onLevel(next.level);
   state.current=next;
  });
+ return null;
+}
+
+/** Synchronize the actual drawing buffer with the requested quality, even after initial Canvas configuration. */
+export function ApplyRenderQuality({dpr}:{dpr:number}){
+ const setDpr=useThree(s=>s.setDpr),invalidate=useThree(s=>s.invalidate),gl=useThree(s=>s.gl),size=useThree(s=>s.size);
+ useLayoutEffect(()=>{
+  setDpr(dpr);
+  if(Math.abs(gl.getPixelRatio()-dpr)>0.001){gl.setPixelRatio(dpr);gl.setSize(size.width,size.height,false);}
+  invalidate();
+ },[dpr,setDpr,invalidate,gl,size.width,size.height]);
  return null;
 }
