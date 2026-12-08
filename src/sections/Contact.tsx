@@ -89,13 +89,12 @@ export function Contact() {
               
               <div className="mb-8">
                 <h3 className="text-2xl font-extrabold text-brand-navy">Send me a message</h3>
-                <p className="text-sm text-brand-slate mt-2">Fill out the form and I'll get back to you directly.</p>
+                <p className="text-sm text-brand-slate mt-2">Send a message through FormSubmit, or use the direct email link. The form opens the provider's confirmation page.</p>
               </div>
               
               {/* formsubmit.co form (direct to email) */}
               <form action={`https://formsubmit.co/${P.socials.email}`} method="POST" className="space-y-5">
                 <input type="hidden" name="_subject" value="New message from Portfolio!" />
-                <input type="hidden" name="_captcha" value="false" />
                 {/* Optional: Add a hidden next url if you want to redirect them after submission. 
                     If omitted, formsubmit provides a default thank you page. */}
 
@@ -106,9 +105,11 @@ export function Contact() {
                       type="text" 
                       id="name" 
                       name="name" 
+                      autoComplete="name"
+                      maxLength={120}
                       required 
                       className="w-full px-5 py-3.5 rounded-2xl bg-brand-bg/50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-blue/10 focus:border-brand-blue transition-all font-medium text-brand-navy placeholder:text-brand-slate/40" 
-                      placeholder="Yakhrevan" 
+                      placeholder="Your name" 
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -117,9 +118,11 @@ export function Contact() {
                       type="email" 
                       id="email" 
                       name="email" 
+                      autoComplete="email"
+                      maxLength={254}
                       required 
                       className="w-full px-5 py-3.5 rounded-2xl bg-brand-bg/50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-blue/10 focus:border-brand-blue transition-all font-medium text-brand-navy placeholder:text-brand-slate/40" 
-                      placeholder="yakhrevan@example.com" 
+                      placeholder="you@example.com" 
                     />
                   </div>
                 </div>
@@ -129,6 +132,7 @@ export function Contact() {
                   <textarea 
                     id="message" 
                     name="message" 
+                    maxLength={4000}
                     required 
                     rows={5} 
                     className="w-full px-5 py-4 rounded-2xl bg-brand-bg/50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-blue/10 focus:border-brand-blue transition-all font-medium text-brand-navy placeholder:text-brand-slate/40 resize-none" 
@@ -136,6 +140,7 @@ export function Contact() {
                   ></textarea>
                 </div>
                 
+                <p className="text-xs leading-relaxed text-brand-slate">Your name, email and message are sent to FormSubmit to deliver the email. Please do not include confidential information. <a href={`mailto:${P.socials.email}`} className="font-bold text-brand-blue underline">Email me directly instead.</a></p>
                 <button type="submit" className="w-full btn-primary justify-center py-4 text-base mt-2 shadow-glow-blue/20 hover:shadow-glow-blue/40">
                   Send Message <ArrowRight className="w-5 h-5 ml-2" />
                 </button>
