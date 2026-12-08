@@ -8,6 +8,7 @@ const errors=[];
 try{
  const startup=await browser.newPage({viewport:{width:1280,height:900},reducedMotion:'no-preference'});
  const requested=[];
+ startup.on('pageerror',err=>errors.push(err.message));
  startup.on('request',request=>requested.push(request.url()));
  await startup.goto(base,{waitUntil:'domcontentloaded'});
  await startup.getByRole('button',{name:/Skip intro/}).click();
@@ -20,6 +21,30 @@ try{
  for(const width of [1440,390]){
   const page=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce',deviceScaleFactor:1});
   page.on('pageerror',err=>errors.push(err.message));
+  await page.goto(base+'#projects',{waitUntil:'domcontentloaded'});
+  await page.getByRole('heading',{name:'Selected Projects',exact:true}).waitFor();
+  await page.screenshot({path:'browser-evidence/projects-'+width+'.png'});
+  const opener=page.locator('#open-project-pickbot');
+  await opener.click();
+  await page.getByRole('heading',{level:1}).waitFor();
+  assert.equal(await page.evaluate(()=>new URL(location.href).searchParams.get('project')),'pickbot');
+  await page.getByRole('navigation',{name:'Project sections'}).getByRole('link',{name:'Overview',exact:true}).click();
+  assert.equal(await page.evaluate(()=>location.hash),'#project-overview');
+  await page.getByRole('button',{name:'Back to Portfolio',exact:true}).click();
+  await opener.waitFor();
+  await page.waitForFunction(()=>document.activeElement?.id==='open-project-pickbot');
+  await page.getByRole('heading',{name:'Learn by inspecting the system.',exact:true}).scrollIntoViewIfNeeded();
+  const directory=page.locator('#engineering');
+  assert.equal(await directory.getByRole('link').count(),3);
+  await page.screenshot({path:'browser-evidence/engineering-directory-'+width+'.png'});
+  if(width===390){
+   await page.getByRole('button',{name:'Open menu',exact:true}).click();
+   await page.getByRole('navigation',{name:'Mobile navigation'}).getByRole('link',{name:'CAN Lab',exact:true}).waitFor();
+   await page.keyboard.press('Escape');
+   await page.getByRole('button',{name:'Open menu',exact:true}).waitFor();
+  }else{
+   await page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'Engineering',exact:true}).waitFor();
+  }
   await page.goto(base+'#protocol-lab',{waitUntil:'domcontentloaded'});
   await page.locator('#protocol-lab').scrollIntoViewIfNeeded();
   const heroImage=page.getByRole('img',{name:'Illustration of a friendly robot reading'});
@@ -136,9 +161,11 @@ try{
     const quality=page.getByLabel('3D rendering quality',{exact:true});
     const canvas=page.locator('canvas').first();
     await quality.selectOption('low');
-    await page.waitForFunction(()=>{const c=document.querySelector('canvas');return c&&c.clientWidth>0&&c.width/c.clientWidth<.9;},null,{timeout:10000});
+    await page.waitForFunction(()=>{const c=document.querySelector('canvas');return c&&c.clientWidth>0&&Math.abs(c.width/c.clientWidth-.75)<.08;},null,{timeout:20000});
+    console.log('PICKBOT_DPR_LOW '+await canvas.evaluate(c=>c.width/c.clientWidth));
     await quality.selectOption('high');
-    await page.waitForFunction(()=>{const c=document.querySelector('canvas');return c&&c.clientWidth>0&&c.width/c.clientWidth>1.35;},null,{timeout:10000});
+    await page.waitForFunction(()=>{const c=document.querySelector('canvas');return c&&c.clientWidth>0&&Math.abs(c.width/c.clientWidth-1.5)<.08;},null,{timeout:20000});
+    console.log('PICKBOT_DPR_HIGH '+await canvas.evaluate(c=>c.width/c.clientWidth));
     assert.ok(await canvas.count());
     await quality.selectOption('balanced');
    }
