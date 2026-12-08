@@ -1,3 +1,4 @@
+import { AdaptiveFrameMonitor, QualitySelector, useRenderBudget } from '../components/EngineeringStudio/RenderQuality';
 import { ScrollFriendlyViewport, ScrollFriendlyOrbit } from '../components/ScrollFriendlyViewport';
 import { useViewportActivity } from '../hooks/useViewportActivity';
 import { SafeEnv, Safe3D } from '../components/SafeEnv';
@@ -121,6 +122,7 @@ export function RobotLab() {
   const [clips, setClips] = useState<{ id: string; label: string }[]>([]);
 
   const {ref,active}=useViewportActivity<HTMLDivElement>();
+  const quality=useRenderBudget();
   const onClipsLoaded=useCallback((names:string[])=>setClips(names.map(id=>({id,label:CLIP_LABELS[id]||id}))),[]);
   return (
     <section aria-label="Interactive 3D Robot Lab" className="py-12 lg:py-24 bg-brand-navy text-white relative overflow-hidden">
@@ -156,20 +158,21 @@ export function RobotLab() {
           <div ref={ref} className="relative h-[440px] sm:h-[520px] lg:h-[560px] rounded-3xl overflow-hidden border border-white/10 bg-black/30">
             <ScrollFriendlyViewport><Safe3D><Canvas frameloop={active?'always':'never'}
               camera={{ position: [0, 1.4, 4.2], fov: 36 }}
-              dpr={[1, 1.25]}
-              shadows
+              dpr={quality.budget.dpr}
+              shadows={quality.budget.shadows}
               gl={{ antialias: true, alpha: true }}
             >
               <ambientLight intensity={0.6} />
-              <directionalLight position={[4, 6, 4]} intensity={1.4} castShadow />
+              <directionalLight position={[4, 6, 4]} intensity={1.4} castShadow={quality.budget.shadows} shadow-mapSize={[quality.budget.shadowMap,quality.budget.shadowMap]} />
               <directionalLight position={[-4, 2, -4]} intensity={0.5} color="#38BDF8" />
               <pointLight position={[0, -1, 1]} intensity={0.3} color="#38BDF8" distance={5} />
 
+              <AdaptiveFrameMonitor active={active} mode={quality.mode} onLevel={quality.onLevel}/>
               <Suspense fallback={<Loading />}>
                 <AnimationDetector onClipsLoaded={onClipsLoaded} />
                 <LabRobot clipName={clip} position={[0, -1, 0]} />
                 <SafeEnv />
-                <ContactShadows
+                {quality.budget.contact && <ContactShadows
                   position={[0, -1, 0]}
                   opacity={0.45}
                   blur={2.4}
@@ -177,7 +180,7 @@ export function RobotLab() {
                   color="#000000"
                   frames={1}
                   resolution={128}
-                />
+                />}
               </Suspense>
 
               <Grid
@@ -201,6 +204,7 @@ export function RobotLab() {
                 target={[0, 0.2, 0]}
               />
             </Canvas></Safe3D></ScrollFriendlyViewport>
+            <QualitySelector mode={quality.mode} effective={quality.effective} onChange={quality.setMode}/>
 
             {/* Controls overlay */}
             <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between">

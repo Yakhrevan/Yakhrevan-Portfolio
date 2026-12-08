@@ -1,3 +1,5 @@
+import {disposeOwnedScene} from '../EngineeringStudio/disposeOwnedScene';
+import { AdaptiveFrameMonitor, QualitySelector, useRenderBudget } from '../EngineeringStudio/RenderQuality';
 import { ScrollFriendlyViewport, ScrollFriendlyOrbit } from '../ScrollFriendlyViewport';
 import { useViewportActivity } from '../../hooks/useViewportActivity';
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
@@ -43,6 +45,7 @@ function useCompressedModel(): Object3D | null {
 
   useEffect(() => {
     const controller = new AbortController();
+    let owned: Object3D | null = null;
     async function loadModel() {
       const response = await fetch(MODEL_URL, { signal: controller.signal });
       if (!response.ok) throw new Error(`PickBot model request failed (${response.status})`);
@@ -58,7 +61,9 @@ function useCompressedModel(): Object3D | null {
       const parsed = await new Promise<GLTF>((resolve, reject) => {
         loader.parse(buffer, '', resolve, reject);
       });
-      if (!controller.signal.aborted) setScene(parsed.scene);
+      if (controller.signal.aborted) {disposeOwnedScene(parsed.scene);return;}
+      owned=parsed.scene;
+      setScene(owned);
     }
 
     loadModel().catch((reason: unknown) => {
@@ -66,7 +71,7 @@ function useCompressedModel(): Object3D | null {
         setError(reason instanceof Error ? reason : new Error('Unable to open the 3D model.'));
       }
     });
-    return () => controller.abort();
+    return () => {controller.abort();if(owned)disposeOwnedScene(owned);};
   }, []);
 
   if (error) throw error;
@@ -223,7 +228,6 @@ function LoadedRobot({ original, controls, driveMode, payloadState, ikTarget, dr
 
     if (payloadRef.current && payloadState !== 'hidden') {
       if (payloadState === 'attached' && parts.gripperMount) {
-        scene.updateWorldMatrix(true, true);
         parts.gripperMount.getWorldPosition(payloadPosition);
         parts.gripperMount.getWorldQuaternion(payloadRotation);
         payloadPosition.add(toolOffset.copy(TOOL_OFFSET).applyQuaternion(payloadRotation));
@@ -270,10 +274,11 @@ function LoadedRobot({ original, controls, driveMode, payloadState, ikTarget, dr
 
 export default function PickBotCanvas(props: AssemblyProps) {
   const {ref,active}=useViewportActivity<HTMLDivElement>();
+  const quality=useRenderBudget();
   return (
-    <div ref={ref} className="h-full w-full"><ScrollFriendlyViewport><Canvas frameloop={active?'always':'never'}
-      shadows
-      dpr={[1, 1.25]}
+    <div ref={ref} className="relative h-full w-full"><ScrollFriendlyViewport><Canvas frameloop={active?'always':'never'}
+      shadows={quality.budget.shadows}
+      dpr={quality.budget.dpr}
       camera={{ position: [1.25, 0.98, 1.33], fov: 38, near: 0.01, far: 15 }}
       gl={{ antialias: true, powerPreference: 'high-performance' }}
       style={{ width: '100%', height: '100%' }}
@@ -282,14 +287,15 @@ export default function PickBotCanvas(props: AssemblyProps) {
       <color attach="background" args={['#101d2b']} />
       <ambientLight intensity={1.5} />
       <hemisphereLight args={['#d7e9ff', '#253548', 1.2]} />
-      <directionalLight position={[2, 4, 3]} intensity={2.3} castShadow shadow-mapSize={[1024, 1024]} />
+      <directionalLight position={[2, 4, 3]} intensity={2.3} castShadow={quality.budget.shadows} shadow-mapSize={[quality.budget.shadowMap, quality.budget.shadowMap]} />
       <directionalLight position={[-2, 2, -2]} intensity={1.4} color="#93c5fd" />
       <mesh position={[0, -0.009, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[50, 50]} />
         <meshStandardMaterial color="#16283c" roughness={0.93} metalness={0.03} />
       </mesh>
       <gridHelper args={[2, 20, '#476078', '#24384d']} position={[0, -0.007, 0]} />
-      <ContactShadows position={[0, -0.006, 0]} opacity={0.28} scale={2} blur={2.5} far={1.4} resolution={256} />
+      {quality.budget.contact && <ContactShadows position={[0, -0.006, 0]} opacity={0.28} scale={2} blur={2.5} far={1.4} resolution={128} />}
+      <AdaptiveFrameMonitor active={active} mode={quality.mode} onLevel={quality.onLevel}/>
       <Suspense fallback={<Html center><div className="whitespace-nowrap rounded-full bg-brand-navy/90 px-4 py-2 text-sm font-semibold text-white shadow-lg">Loading PickBot model…</div></Html>}>
         <RobotAssembly {...props} />
       </Suspense>
@@ -303,6 +309,6 @@ export default function PickBotCanvas(props: AssemblyProps) {
         minPolarAngle={0.2}
         maxPolarAngle={Math.PI / 2 - 0.02}
       />
-    </Canvas></ScrollFriendlyViewport></div>
+    </Canvas></ScrollFriendlyViewport><QualitySelector mode={quality.mode} effective={quality.effective} onChange={quality.setMode}/></div>
   );
 }
