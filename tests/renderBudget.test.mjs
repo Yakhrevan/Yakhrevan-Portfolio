@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {BoxGeometry,Mesh,MeshStandardMaterial,Group,Texture} from 'three';
+import {initialBudget,updateBudget,QUALITY_BUDGET} from '../src/components/EngineeringStudio/renderBudget.ts';
+import {disposeOwnedScene} from '../src/components/EngineeringStudio/disposeOwnedScene.ts';
+test('adaptive quality requires consecutive slow or fast windows',()=>{
+ let s={...initialBudget};
+ s=updateBudget(s,35);assert.equal(s.level,'balanced');
+ s=updateBudget(s,22);assert.equal(s.slowWindows,0);
+ s=updateBudget(updateBudget(s,35),35);assert.equal(s.level,'low');
+ for(let i=0;i<3;i++)s=updateBudget(s,16.7);
+ assert.equal(s.level,'low');
+ s=updateBudget(s,16.7);assert.equal(s.level,'balanced');
+ for(let i=0;i<4;i++)s=updateBudget(s,16.7);
+ assert.equal(s.level,'high');
+ assert.equal(updateBudget(s,NaN),s);
+ assert.equal(QUALITY_BUDGET.low.shadows,false);
+ assert.ok(QUALITY_BUDGET.high.dpr>QUALITY_BUDGET.low.dpr);
+});
+test('owned scene releases shared geometry material and texture exactly once',()=>{
+ const geometry=new BoxGeometry(),texture=new Texture();
+ const material=new MeshStandardMaterial({map:texture,emissiveMap:texture});
+ const root=new Group();root.add(new Mesh(geometry,material),new Mesh(geometry,[material,material]));
+ const calls={geometry:0,material:0,texture:0};
+ geometry.addEventListener('dispose',()=>calls.geometry++);
+ material.addEventListener('dispose',()=>calls.material++);
+ texture.addEventListener('dispose',()=>calls.texture++);
+ assert.deepEqual(disposeOwnedScene(root),{geometries:1,materials:1,textures:1});
+ assert.deepEqual(calls,{geometry:1,material:1,texture:1});
+});
