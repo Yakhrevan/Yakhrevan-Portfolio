@@ -1,3 +1,4 @@
+import {usePageVisible} from '../../hooks/usePageVisible';
 import { AdvancedCanLab } from './AdvancedCanLab';
 import { useEffect, useMemo, useState } from 'react';
 import { arbitrate, encode, FD_DLC_BYTES, voltage } from './canCore';
@@ -19,6 +20,7 @@ function parse(id:string,extended:boolean,remote:boolean,payload:string,dlc:numb
  return {id:parseInt(id,16),extended,remote,data:remote?[]:tokens.map(t=>parseInt(t,16)),dlc};
 }
 export function CanLab(){
+ const pageVisible=usePageVisible();
  const [id,setId]=useState('123'),[peer,setPeer]=useState('120'),[extended,setExtended]=useState(false),[peerExtended,setPeerExtended]=useState(false);
  const [remote,setRemote]=useState(false),[peerRemote,setPeerRemote]=useState(false),[payload,setPayload]=useState('01 02 00 FF'),[dlc,setDlc]=useState(4);
  const [ack,setAck]=useState(true),[bitrate,setBitrate]=useState(500),[step,setStep]=useState(0),[playing,setPlaying]=useState(false);
@@ -37,10 +39,10 @@ export function CanLab(){
  const current=displayWire[cursor], volts=voltage(current?.bit??1);
  useEffect(()=>{setStep(0);setPlaying(false);setSelected('SOF');setArbStep(0)},[calculation]);
  useEffect(()=>{
-   if(!playing||length===0)return;
+   if(!pageVisible||!playing||length===0)return;
    const t=window.setInterval(()=>setStep(v=>Math.min(v+1,length-1)),180);
    return ()=>window.clearInterval(t);
- },[playing,length]);
+ },[playing,length,pageVisible]);
  useEffect(()=>{if(step>=length-1)setPlaying(false)},[step,length]);
  const windowStart=Math.max(0,Math.min(cursor-4,length-12));
  const trace=displayWire.slice(windowStart,windowStart+12);
