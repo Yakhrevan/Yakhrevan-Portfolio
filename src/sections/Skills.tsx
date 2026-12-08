@@ -138,7 +138,7 @@ export function Skills() {
           <div className="w-full relative z-10">
             <div className="absolute inset-0 bg-[radial-gradient(circle,rgba(56,189,248,.09),transparent_70%)] rounded-full -z-10" />
             <img 
-              src={`${import.meta.env.BASE_URL}brand/robot-skills.png`} 
+              src={`${import.meta.env.BASE_URL}brand/${import.meta.env.VITE_OPTIMIZED_IMAGES === '1' ? 'robot-skills.webp' : 'robot-skills.png'}`} 
               alt="Robot working on laptop" 
               loading="lazy"
               decoding="async"
