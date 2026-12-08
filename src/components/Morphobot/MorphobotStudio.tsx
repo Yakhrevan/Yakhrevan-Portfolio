@@ -1,3 +1,4 @@
+import {useViewportActivity} from '../../hooks/useViewportActivity';
 import { ScrollFriendlyViewport, ScrollFriendlyOrbit } from '../ScrollFriendlyViewport';
 import { LocalCadViewer } from './LocalCadViewer';
 import { useEffect, useReducer, useState } from 'react';
@@ -49,6 +50,7 @@ function Robot({ state, exploded, rotorAngle }: { state: MorphState; exploded: b
   </group>;
 }
 export function MorphobotStudio({ groundStation = false }: { groundStation?: boolean }) {
+  const {ref,active}=useViewportActivity<HTMLDivElement>();
   const [manualState, dispatch] = useReducer(morphReducer, initialMorph);
   const [mission,setMission]=useState<MorphMission|null>(null);
   const [missionRunning,setMissionRunning]=useState(false);
@@ -91,9 +93,9 @@ export function MorphobotStudio({ groundStation = false }: { groundStation?: boo
     <h2 className="mt-2 text-2xl font-bold">{groundStation ? 'Morphobot ground station lab' : 'Morphobot transformation lab'}</h2>
     <p className="mt-2 text-sm text-slate-300">Original design-inspired procedural geometry. Not an exact CAD model, validated flight simulation or hardware connection.</p>
     <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-      <div className="h-80 overflow-hidden rounded-xl border border-slate-700 bg-slate-900 sm:h-96">
+      <div ref={ref} className="h-80 overflow-hidden rounded-xl border border-slate-700 bg-slate-900 sm:h-96">
         <ScrollFriendlyViewport><Safe3D fallback={<div className="flex h-full items-center justify-center p-6 text-center">3D unavailable. Transformation controls and telemetry remain usable below.</div>}>
-          <Canvas camera={{position:[4,3,4],fov:45}} dpr={[1,1.5]} frameloop="demand">
+          <Canvas camera={{position:[4,3,4],fov:45}} dpr={[1,1.25]} frameloop={active?'demand':'never'}>
             <ambientLight intensity={1.1}/><directionalLight position={[3,6,4]} intensity={2}/>
             <Grid args={[10,10]} cellSize={0.25} sectionSize={1} cellColor="#334155" sectionColor="#64748b" fadeDistance={10}/>
             <Robot state={state} exploded={exploded} rotorAngle={mission?mission.elapsed*20:state.altitude*8}/>{mission&&<mesh position={[0,.25,0]}><boxGeometry args={[2.2,.5,.3]}/><meshStandardMaterial color="#a45b37" roughness={.8}/></mesh>}<ScrollFriendlyOrbit makeDefault minDistance={2} maxDistance={10}/>
