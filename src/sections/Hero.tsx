@@ -92,7 +92,7 @@ export function Hero() {
             </div>
             <div className="relative mt-6 flex items-center gap-4 rounded-xl border border-slate-200 bg-white/95 p-3.5 shadow-[0_8px_25px_-20px_rgba(15,42,94,.25)]">
               <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-brand-blue/10 bg-brand-bg sm:h-14 sm:w-14">
-                <img src={`${import.meta.env.BASE_URL}brand/hero-robot-reading.png`} alt="Illustration of a friendly robot reading" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                <img src={`${import.meta.env.BASE_URL}brand/${import.meta.env.VITE_OPTIMIZED_IMAGES === '1' ? 'hero-robot-reading.webp' : 'hero-robot-reading.png'}`} alt="Illustration of a friendly robot reading" loading="lazy" decoding="async" className="h-full w-full object-cover" />
               </div>
               <div className="min-w-0">
                 <p className="font-mono text-[10px] font-bold uppercase tracking-[.16em] text-brand-blue">My engineering motto</p>

@@ -10,6 +10,7 @@ interface SplashProps {
 export function Splash({ onDone }: SplashProps) {
   const [pct, setPct] = useState(0);
   const [waving, setWaving] = useState(false);
+  const [enable3D, setEnable3D] = useState(false);
 
   useEffect(() => {
     const waveTimer = window.setTimeout(() => setWaving(true), 650);
@@ -48,7 +49,7 @@ export function Splash({ onDone }: SplashProps) {
         transition={{ duration: 0.8, ease: 'easeOut' }}
         className="relative w-56 h-56 sm:w-64 sm:h-64"
       >
-        <Suspense fallback={<img src={`${import.meta.env.BASE_URL}brand/robot-front.webp`} alt="Friendly robot greeting visitors" className="h-full w-full object-contain" />}>
+        {enable3D ? <Suspense fallback={<img src={`${import.meta.env.BASE_URL}brand/robot-front.webp`} alt="Friendly robot greeting visitors" className="h-full w-full object-contain" />}>
           <Robot3D
             clip={waving ? 'Big_Wave_Hello' : 'Idle_15'}
             loop={!waving}
@@ -56,8 +57,9 @@ export function Splash({ onDone }: SplashProps) {
             cam={[0, 1.1, 3.6]}
             fov={32}
           />
-        </Suspense>
+        </Suspense> : <motion.img src={`${import.meta.env.BASE_URL}brand/robot-front.webp`} alt="Friendly robot greeting visitors" className="h-full w-full object-contain" animate={{rotate:waving?[0,-5,5,0]:0}} transition={{duration:.5}}/>}
       </motion.div>
+      {!enable3D&&<button type="button" onClick={()=>setEnable3D(true)} className="mt-2 rounded-md border border-blue-100 bg-white px-3 py-2 text-xs font-semibold text-brand-blue">Enable 3D greeting</button>}
 
       {/* Name/Logo */}
       <motion.div

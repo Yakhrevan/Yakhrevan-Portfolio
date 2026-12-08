@@ -1,3 +1,4 @@
+import {usePageVisible} from '../../hooks/usePageVisible';
 import { LiveRobotView } from '../EngineeringStudio/LiveRobotView';
 import { useEffect, useMemo, useReducer, useState } from 'react';
 import {
@@ -138,6 +139,7 @@ function downloadRun(state: ControlState) {
 }
 
 export function ControlCenter() {
+ const pageVisible=usePageVisible();
   const [state, dispatch] = useReducer(controlReducer, undefined, createControlState);
   const [newTask, setNewTask] = useState<TaskKind>('return');
   const activeProgress = state.active
@@ -146,10 +148,10 @@ export function ControlCenter() {
   const canStart = (state.mode === 'standby' || state.mode === 'paused') && (state.active !== null || state.queue.length > 0);
 
   useEffect(() => {
-    if (state.mode !== 'running') return;
+    if (!pageVisible || state.mode !== 'running') return;
     const timer = window.setInterval(() => dispatch({ type: 'tick' }), TICK_SECONDS * 1000);
     return () => window.clearInterval(timer);
-  }, [state.mode]);
+  }, [state.mode,pageVisible]);
 
   const commandText = useMemo(() => state.mode === 'running' ? `${state.speed.toFixed(2)} / 0.00 / 0.00` : '0.00 / 0.00 / 0.00', [state.mode, state.speed]);
   const blocked = state.mode === 'estop' || state.mode === 'fault';

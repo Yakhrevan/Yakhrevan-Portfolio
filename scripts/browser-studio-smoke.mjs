@@ -6,10 +6,26 @@ const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use
 await mkdir('browser-evidence',{recursive:true});
 const errors=[];
 try{
+ const startup=await browser.newPage({viewport:{width:1280,height:900},reducedMotion:'no-preference'});
+ const requested=[];
+ startup.on('request',request=>requested.push(request.url()));
+ await startup.goto(base,{waitUntil:'domcontentloaded'});
+ await startup.getByRole('button',{name:/Skip intro/}).click();
+ await startup.getByRole('region',{name:'Portfolio welcome animation'}).waitFor({state:'hidden'});
+ assert.equal(requested.filter(url=>/\/models\/robot\.glb(?:\?|$)/.test(url)).length,0,'Default welcome must not request the robot GLB');
+ await startup.reload({waitUntil:'domcontentloaded'});
+ await startup.getByRole('button',{name:'Show companion',exact:true}).waitFor();
+ assert.equal(await startup.getByRole('region',{name:'Portfolio welcome animation'}).count(),0,'Intro should not repeat in this tab session');
+ await startup.close();
  for(const width of [1440,390]){
   const page=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce',deviceScaleFactor:1});
   page.on('pageerror',err=>errors.push(err.message));
   await page.goto(base+'#protocol-lab',{waitUntil:'domcontentloaded'});
+  await page.locator('#protocol-lab').scrollIntoViewIfNeeded();
+  const heroImage=page.getByRole('img',{name:'Illustration of a friendly robot reading'});
+  await heroImage.scrollIntoViewIfNeeded();
+  await heroImage.evaluate(img=>img.decode());
+  assert.ok((await heroImage.getAttribute('src')).endsWith('.webp'),'Optimized CI build must use WebP hero image');
   await page.locator('#protocol-lab').scrollIntoViewIfNeeded();
   assert.equal(await page.locator('canvas').count(),0,'Passive browsing must not mount any WebGL canvas');
   // Repeated warm-cache measurements; shared CI scheduling can skew wall-clock frames.
@@ -57,6 +73,17 @@ try{
   await page.getByRole('heading',{name:'Embedded protocol laboratory'}).waitFor({timeout:30000});
   const lab=page.locator('#protocol-lab');
   await lab.getByRole('button',{name:'Next step',exact:true}).click();
+  await lab.getByRole('button',{name:'Play trace',exact:true}).click();
+  await page.waitForTimeout(350);
+  await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'));});
+  await page.waitForTimeout(100);
+  const cursor=lab.getByRole('slider',{name:'Trace cursor',exact:true});
+  const pausedValue=await cursor.inputValue();
+  await page.waitForTimeout(400);
+  assert.equal(await cursor.inputValue(),pausedValue,'Hidden tab must not advance protocol simulation');
+  await page.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event('visibilitychange'));});
+  await lab.getByRole('button',{name:'Pause',exact:true}).click();
+
   for(const kind of ['SPI','I2C','RS485 / Modbus','USB','ROS 2 / DDS']){
    await lab.getByRole('button',{name:kind,exact:true}).click();
    await lab.getByRole('heading',{name:kind+' configuration',exact:true}).waitFor();

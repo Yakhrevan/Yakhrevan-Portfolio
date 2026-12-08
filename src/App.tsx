@@ -21,6 +21,9 @@ const RobotLab = lazy(() => import('./sections/RobotLab').then((module) => ({ de
 const ScrollCompanion = lazy(() => import('./components/ScrollCompanion').then((module) => ({ default: module.ScrollCompanion })));
 const Splash = lazy(() => import('./components/Splash').then((module) => ({ default: module.Splash })));
 
+function introAlreadySeen(){
+  try{return sessionStorage.getItem('portfolio-intro-seen')==='1';}catch{return false;}
+}
 function projectFromUrl(): Project | null {
   const projectId = new URLSearchParams(window.location.search).get('project');
   return PROJECTS_DATA.find((project) => project.id === projectId) ?? null;
@@ -30,11 +33,15 @@ export default function App() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(projectFromUrl);
   const [showCompanion, setShowCompanion] = useState(false);
   const [showIntro, setShowIntro] = useState(() =>
+    !introAlreadySeen() &&
     projectFromUrl() === null &&
     window.location.hash === '' &&
     !window.matchMedia('(prefers-reduced-motion: reduce)').matches
   );
-  const dismissIntro = useCallback(() => setShowIntro(false), []);
+  const dismissIntro = useCallback(() => {
+    try{sessionStorage.setItem('portfolio-intro-seen','1');}catch{/* private browsing */}
+    setShowIntro(false);
+  }, []);
 
   useEffect(() => {
     const handleBackForward = () => setSelectedProject(projectFromUrl());

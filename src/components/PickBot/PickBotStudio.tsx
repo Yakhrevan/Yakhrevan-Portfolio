@@ -1,3 +1,4 @@
+import {usePageVisible} from '../../hooks/usePageVisible';
 import { Component, lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Box, Move3D, Pause, Play, RotateCcw } from 'lucide-react';
@@ -72,6 +73,7 @@ function supportsWebGL(): boolean {
 }
 
 export function PickBotStudio() {
+ const pageVisible=usePageVisible();
   const prefersReducedMotion = useReducedMotion();
   const [tab, setTab] = useState<StudioTab>('ik');
   const [manualControls, setManualControls] = useState<PickBotControls>({ ...HOME_POSE });
@@ -104,7 +106,7 @@ export function PickBotStudio() {
   }, [prefersReducedMotion]);
 
   useEffect(() => {
-    if (tab !== 'drive' || (driveCommand.vx === 0 && driveCommand.vy === 0 && driveCommand.omega === 0)) return;
+    if (!pageVisible || tab !== 'drive' || (driveCommand.vx === 0 && driveCommand.vy === 0 && driveCommand.omega === 0)) return;
     const interval = window.setInterval(() => {
       setDriveState(({ pose, trail }) => {
         const next = integrateMecanum(pose, driveCommand, 0.05);
@@ -112,10 +114,10 @@ export function PickBotStudio() {
       });
     }, 50);
     return () => window.clearInterval(interval);
-  }, [tab, driveCommand]);
+  }, [tab, driveCommand,pageVisible]);
 
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || !pageVisible) return;
     let frame = 0;
     let lastPaint = 0;
     const offset = performance.now() - elapsedMs;
@@ -136,7 +138,7 @@ export function PickBotStudio() {
     return () => cancelAnimationFrame(frame);
     // Playback start is captured when `playing` toggles; updates won't restart the clock.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [playing]);
+  }, [playing,pageVisible]);
 
   const launchViewer = (): boolean => {
     if (supportsWebGL()) {

@@ -1,17 +1,18 @@
-import {useEffect,useState} from 'react';
+import {usePageVisible} from '../../hooks/usePageVisible';
+import {useEffect,useMemo,useState} from 'react';
 import {ipv4,udpIpv4,mqttPublish,initialMotor,stepperTick,pidResponse} from './systemCore';
 import {hex,parseHex} from './protocolCore';
 const field='w-full rounded border border-slate-600 bg-slate-900 px-3 py-2 text-sm';
 const button='rounded border border-slate-600 px-3 py-2 text-sm';
 export function SystemsLab(){
+ const pageVisible=usePageVisible();
  const [src,setSrc]=useState('192.0.2.1'),[dst,setDst]=useState('192.0.2.2'),[payload,setPayload]=useState('A5 5A'),[corrupt,setCorrupt]=useState(false),[topic,setTopic]=useState('robot/telemetry'),[message,setMessage]=useState('rpm=30');
  const [motor,setMotor]=useState(initialMotor),[rpm,setRpm]=useState(60),[micro,setMicro]=useState(8),[enabled,setEnabled]=useState(true),[running,setRunning]=useState(false);
  const [kp,setKp]=useState(2),[ki,setKi]=useState(.4),[kd,setKd]=useState(.6);
- useEffect(()=>{if(!running)return;const id=window.setInterval(()=>setMotor(s=>stepperTick(s,rpm,micro,.05,enabled)),50);return()=>window.clearInterval(id)},[running,rpm,micro,enabled]);
- let packet:ReturnType<typeof udpIpv4>|null=null,mqtt:number[]|null=null,error='',mqttError='';
- try{ipv4(src);packet=udpIpv4(src,dst,49152,5000,parseHex(payload),corrupt)}catch(e){error=e instanceof Error?e.message:'Invalid packet'}
- try{mqtt=mqttPublish(topic,message)}catch(e){mqttError=e instanceof Error?e.message:'Invalid message'}
- const pid=pidResponse(kp,ki,kd,1),scale=Math.max(1.2,...pid.map(p=>Math.abs(p.position)));
+ useEffect(()=>{if(!running||!pageVisible)return;const id=window.setInterval(()=>setMotor(s=>stepperTick(s,rpm,micro,.05,enabled)),50);return()=>window.clearInterval(id)},[running,rpm,micro,enabled,pageVisible]);
+ const {packet,error}=useMemo(()=>{try{ipv4(src);return {packet:udpIpv4(src,dst,49152,5000,parseHex(payload),corrupt),error:''};}catch(e){return {packet:null,error:e instanceof Error?e.message:'Invalid packet'};}},[src,dst,payload,corrupt]);
+ const {mqtt,mqttError}=useMemo(()=>{try{return {mqtt:mqttPublish(topic,message),mqttError:''};}catch(e){return {mqtt:null,mqttError:e instanceof Error?e.message:'Invalid message'};}},[topic,message]);
+ const pid=useMemo(()=>pidResponse(kp,ki,kd,1),[kp,ki,kd]),scale=Math.max(1.2,...pid.map(p=>Math.abs(p.position)));
  return <div className="mt-8 space-y-5 border-t border-slate-700 pt-8">
  <h2 className="text-2xl font-bold">Networking and motor control experiments</h2>
  <div className="grid gap-4 md:grid-cols-2"><section aria-label="IPv4 UDP packet lab" className="space-y-3 rounded-xl border border-slate-700 p-4"><h3 className="font-bold">IPv4 / UDP datagram</h3><label className="block text-sm">Source IPv4<input className={field} value={src} onChange={e=>setSrc(e.target.value)}/></label><label className="block text-sm">Destination IPv4<input className={field} value={dst} onChange={e=>setDst(e.target.value)}/></label><label className="block text-sm">UDP payload (hex)<input className={field} value={payload} onChange={e=>setPayload(e.target.value)}/></label><label className="flex gap-2 text-sm"><input type="checkbox" checked={corrupt} onChange={e=>setCorrupt(e.target.checked)}/>Corrupt last payload byte</label>{packet?<><p className="text-xs">IPv4 header checksum: {packet.validIp?'valid':'invalid'} · UDP checksum: {packet.validUdp?'valid':'invalid'}</p><p className="break-all rounded bg-slate-900 p-2 font-mono text-xs"><span className="text-sky-300">IPv4 {hex(packet.ip)}</span><br/>UDP {hex(packet.udp)}</p></>:<p role="alert">{error}</p>}<p className="text-xs text-slate-400">Fixed header, TTL 64, no fragmentation/options, example ports 49152 → 5000. No network traffic.</p></section>

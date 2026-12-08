@@ -1,3 +1,4 @@
+import {usePageVisible} from '../../hooks/usePageVisible';
 import { AdvancedProtocolLab } from './AdvancedProtocolLab';
 import { SystemsLab } from './SystemsLab';
 import { useEffect,useMemo,useState } from 'react';
@@ -34,12 +35,13 @@ function Analyzer({trace,cursor}:{trace:Trace;cursor:number}){
  </svg>;
 }
 export function ProtocolLab(){
+ const pageVisible=usePageVisible();
  const [kind,setKind]=useState<Kind>('UART'),[payload,setPayload]=useState('A5 5A'),[reply,setReply]=useState('12 34'),[fault,setFault]=useState(false),[parity,setParity]=useState<'none'|'even'|'odd'>('even'),[stop,setStop]=useState(1),[baud,setBaud]=useState(115200),[mode,setMode]=useState(0),[address,setAddress]=useState(80),[register,setRegister]=useState(16),[read,setRead]=useState(true),[stretch,setStretch]=useState(false),[count,setCount]=useState(2),[toggle,setToggle]=useState(false),[cursor,setCursor]=useState(0),[playing,setPlaying]=useState(false);
  const [offRel,setOffRel]=useState(true),[reqRel,setReqRel]=useState(true),[offDur,setOffDur]=useState(false),[reqDur,setReqDur]=useState(false),[depth,setDepth]=useState(3),[drop,setDrop]=useState(3),[late,setLate]=useState(false);
  const result=useMemo(()=>{try{const d=parseHex(payload);let trace:Trace|null=null;switch(kind){case 'UART':trace=uart(d,parity,stop,fault);break;case 'SPI':trace=spi(d,parseHex(reply),mode,fault);break;case 'I2C':trace=i2c(address,register,d,read,stretch,fault);break;case 'RS485 / Modbus':trace=modbus(address,register,count,fault);break;case 'USB':trace=usbData(d,toggle,fault);break;}return {trace,error:''};}catch(e){return {trace:null,error:e instanceof Error?e.message:'Invalid input'}}},[kind,payload,reply,fault,parity,stop,mode,address,register,read,stretch,count,toggle]);
  const trace=result.trace,len=trace?.steps.length??0,pos=Math.min(cursor,Math.max(0,len-1));
  useEffect(()=>{setCursor(0);setPlaying(false)},[result]);
- useEffect(()=>{if(!playing||!len)return;const timer=window.setInterval(()=>setCursor(c=>Math.min(c+1,len-1)),140);return()=>window.clearInterval(timer)},[playing,len]);
+ useEffect(()=>{if(!pageVisible||!playing||!len)return;const timer=window.setInterval(()=>setCursor(c=>Math.min(c+1,len-1)),140);return()=>window.clearInterval(timer)},[playing,len,pageVisible]);
  useEffect(()=>{if(cursor>=len-1)setPlaying(false)},[cursor,len]);
  const qos=qosExperiment(12,depth,offRel,reqRel,offDur,reqDur,drop,late);
  function download(){const blob=new Blob([JSON.stringify({scope:'Browser-local teaching model',protocol:kind,trace,qos:kind==='ROS 2 / DDS'?qos:undefined},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='protocol-trace.json';a.click();window.setTimeout(()=>URL.revokeObjectURL(url),1000);}

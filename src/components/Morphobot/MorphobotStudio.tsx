@@ -1,3 +1,4 @@
+import {usePageVisible} from '../../hooks/usePageVisible';
 import {useViewportActivity} from '../../hooks/useViewportActivity';
 import { ScrollFriendlyViewport, ScrollFriendlyOrbit } from '../ScrollFriendlyViewport';
 import { LocalCadViewer } from './LocalCadViewer';
@@ -51,11 +52,12 @@ function Robot({ state, exploded, rotorAngle }: { state: MorphState; exploded: b
 }
 export function MorphobotStudio({ groundStation = false }: { groundStation?: boolean }) {
   const {ref,active}=useViewportActivity<HTMLDivElement>();
+  const pageVisible=usePageVisible();
   const [manualState, dispatch] = useReducer(morphReducer, initialMorph);
   const [mission,setMission]=useState<MorphMission|null>(null);
   const [missionRunning,setMissionRunning]=useState(false);
   const state=mission?.robot??manualState;
-  useEffect(()=>{if(!missionRunning)return;const timer=window.setInterval(()=>setMission(m=>m?missionTick(m):m),100);return()=>window.clearInterval(timer)},[missionRunning]);
+  useEffect(()=>{if(!pageVisible||!missionRunning)return;const timer=window.setInterval(()=>setMission(m=>m?missionTick(m):m),100);return()=>window.clearInterval(timer)},[missionRunning,pageVisible]);
   useEffect(()=>{if(mission?.phase==='complete')setMissionRunning(false)},[mission?.phase]);
   const [exploded,setExploded] = useState(false);
   const [playing,setPlaying] = useState(false);
@@ -71,16 +73,16 @@ export function MorphobotStudio({ groundStation = false }: { groundStation?: boo
   };
   const stages = flows[flow];
   useEffect(()=>{
-    if (!flowPlaying) return;
+    if(!pageVisible||!flowPlaying) return;
     const timer=window.setInterval(()=>setFlowStep(v=>Math.min(v+1,stages.length-1)),650);
     return ()=>window.clearInterval(timer);
-  },[flowPlaying,stages.length]);
+  },[flowPlaying,stages.length,pageVisible]);
   useEffect(()=>{if(flowStep===stages.length-1) setFlowPlaying(false)},[flowStep,stages.length]);
   useEffect(()=>{
-    if (!playing) return;
+    if(!pageVisible||!playing) return;
     const id=window.setInterval(()=>dispatch({type:'transform',progress:state.progress+direction*0.025}),60);
     return ()=>window.clearInterval(id);
-  },[playing,direction,state.progress]);
+  },[playing,direction,state.progress,pageVisible]);
   useEffect(()=>{if (playing && (state.altitude > 0 || (direction===1 && state.progress===1) || (direction===-1 && state.progress===0))) setPlaying(false)},[playing,direction,state.progress,state.altitude]);
   const details: Record<string,string> = {
     mechanical:'Illustrative dual side-arm mechanism, four circular wheel/rotor assemblies, servo-actuated transformation, central electronics and forward camera. Geometry and clearances are not calibrated.',

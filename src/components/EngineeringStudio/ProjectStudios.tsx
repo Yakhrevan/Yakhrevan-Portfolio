@@ -1,3 +1,4 @@
+import {usePageVisible} from '../../hooks/usePageVisible';
 import { useEffect, useState, type ReactNode } from 'react';
 import { MobileAssembly, StudioCanvas, IrrigationAssembly } from './MechanicalScene';
 import type { Part } from './MechanicalScene';
@@ -17,8 +18,9 @@ function Frame({title,children}:{title:string;children:ReactNode}){
  return <section className="mt-12 space-y-4 rounded-2xl border border-slate-700 bg-slate-950 p-4 text-slate-100 sm:p-6" aria-label={title}><p className="font-mono text-xs uppercase tracking-widest text-sky-400">Engineering Studio / Browser simulation</p><h2 className="text-2xl font-bold">{title}</h2><p className="text-sm text-slate-300">Original procedural 3D geometry, not manufacturing CAD. All control and telemetry are calculated locally; no hardware is connected.</p>{children}</section>;
 }
 export function DifferentialStudio(){
+ const pageVisible=usePageVisible();
  const [s,setS]=useState(initialDrive),[v,setV]=useState(.25),[w,setW]=useState(0),[running,setRunning]=useState(false),[explode,setExplode]=useState(0),[part,setPart]=useState<Part>('wheels');
- useEffect(()=>{if(!running||s.stopped)return;const timer=window.setInterval(()=>setS(prev=>driveStep(prev,v,w)),DT*1000);return ()=>window.clearInterval(timer)},[running,s.stopped,v,w]);
+ useEffect(()=>{if(!pageVisible||!running||s.stopped)return;const timer=window.setInterval(()=>setS(prev=>driveStep(prev,v,w)),DT*1000);return ()=>window.clearInterval(timer)},[running,s.stopped,v,w,pageVisible]);
  useEffect(()=>{if(s.stopped)setRunning(false)},[s.stopped]);
  const [l,r]=wheelRates(running&&!s.stopped?v:0,running&&!s.stopped?w:0);
  return <Frame title="Differential drive · articulated engineering lab">
@@ -31,8 +33,9 @@ export function DifferentialStudio(){
  </Frame>;
 }
 export function FleetStudio(){
+ const pageVisible=usePageVisible();
  const [s,setS]=useState(initialFleet),[speed,setSpeed]=useState(35),[ambient,setAmbient]=useState(30),[charging,setCharging]=useState(false),[running,setRunning]=useState(false);
- useEffect(()=>{if(!running)return;const timer=window.setInterval(()=>setS(p=>fleetStep(p,speed,ambient,charging,10)),500);return ()=>window.clearInterval(timer)},[running,speed,ambient,charging]);
+ useEffect(()=>{if(!pageVisible||!running)return;const timer=window.setInterval(()=>setS(p=>fleetStep(p,speed,ambient,charging,10)),500);return ()=>window.clearInterval(timer)},[running,speed,ambient,charging,pageVisible]);
  return <Frame title="EV fleet · telemetry engineering lab"><StudioCanvas><MobileAssembly variant="ev" left={s.distance*1000/.08} right={s.distance*1000/.08}/></StudioCanvas>
  <div className="grid gap-3 sm:grid-cols-2"><Range label="Requested speed (km/h)" value={speed} min={0} max={80} step={1} onChange={setSpeed}/><Range label="Ambient temperature (°C)" value={ambient} min={10} max={65} step={1} onChange={setAmbient}/></div>
  <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={charging} onChange={e=>setCharging(e.target.checked)}/>Charging (drive inhibited)</label>
@@ -41,8 +44,9 @@ export function FleetStudio(){
  <div className="rounded-lg border border-slate-700 p-3 text-sm"><p className="font-bold">Telemetry path</p><p className="mt-1 text-slate-300">Virtual vehicle sensors → CAN-style data → simulated gateway → application telemetry. No actual Firebase, medical data or device connection.</p></div><p className="text-xs text-slate-400">Demonstration assumptions: 12 kWh capacity, 4.5 kW charger and simplified thermal/load equations. Wheel rotation is based on simulated distance at 20×; the model is a schematic vehicle, not actual project hardware.</p></Frame>;
 }
 export function IrrigationStudio(){
+ const pageVisible=usePageVisible();
  const [s,setS]=useState(initialIrrigation),[threshold,setThreshold]=useState(45),[evap,setEvap]=useState(.4),[auto,setAuto]=useState(true),[manual,setManual]=useState(false),[running,setRunning]=useState(false);
- useEffect(()=>{if(!running)return;const timer=window.setInterval(()=>setS(p=>irrigationStep(p,threshold,evap,auto,manual,1)),250);return ()=>window.clearInterval(timer)},[running,threshold,evap,auto,manual]);
+ useEffect(()=>{if(!pageVisible||!running)return;const timer=window.setInterval(()=>setS(p=>irrigationStep(p,threshold,evap,auto,manual,1)),250);return ()=>window.clearInterval(timer)},[running,threshold,evap,auto,manual,pageVisible]);
  return <Frame title="Smart irrigation · sensor-to-actuator lab"><StudioCanvas large><IrrigationAssembly tank={s.tank} moisture={s.moisture} pump={s.pump} time={s.time}/></StudioCanvas>
  <div className="grid gap-3 sm:grid-cols-2"><Range label="Moisture threshold (%)" value={threshold} min={15} max={80} step={1} onChange={setThreshold}/><Range label="Evaporation (%/min)" value={evap} min={0} max={3} step={.1} onChange={setEvap}/></div>
  <div className="flex flex-wrap gap-3 text-sm"><label><input type="checkbox" checked={auto} onChange={e=>setAuto(e.target.checked)}/> Automatic hysteresis control</label><label><input type="checkbox" checked={manual} disabled={auto} onChange={e=>setManual(e.target.checked)}/> Manual pump request</label></div>
