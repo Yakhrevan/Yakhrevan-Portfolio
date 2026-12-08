@@ -15,7 +15,7 @@ const EngineeringCaseStudy = lazy(() => import('../components/CaseStudy/Engineer
 
 interface ProjectDetailProps {
   project: Project;
-  onBack: () => void;
+  onBack: (section?:string) => void;
 }
 
 export function ProjectDetail({ project, onBack }: ProjectDetailProps) {
@@ -53,7 +53,7 @@ export function ProjectDetail({ project, onBack }: ProjectDetailProps) {
       <header className="sticky top-0 z-50 bg-white border-b border-slate-100">
         <div className="container-x min-h-16 flex flex-wrap items-center justify-between gap-2 py-2">
           <button
-            onClick={onBack}
+            onClick={()=>onBack()}
             className="group flex items-center gap-2 px-4 py-2 rounded-full bg-slate-50 hover:bg-brand-blue hover:text-white transition-all duration-300 text-brand-slate font-medium text-sm shadow-sm"
           >
             <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
@@ -259,7 +259,7 @@ export function ProjectDetail({ project, onBack }: ProjectDetailProps) {
       {/* Footer minimal for project page */}
       <footer className="border-t border-slate-100 py-8 bg-slate-50 mt-12 text-center">
         <p className="text-sm text-brand-slate font-medium">
-          Ready to build something amazing together? <a href="#contact" onClick={(e) => { e.preventDefault(); onBack(); setTimeout(() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' }), 100); }} className="text-brand-blue hover:underline">Let's talk</a>.
+          Ready to build something amazing together? <a href="#contact" onClick={(e) => { e.preventDefault(); onBack('contact'); }} className="text-brand-blue hover:underline">Let's talk</a>.
         </p>
       </footer>
     </div>
