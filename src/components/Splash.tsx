@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 
 const Robot3D = lazy(() => import('./Robot3D').then((module) => ({ default: module.Robot3D })));
@@ -11,6 +11,9 @@ export function Splash({ onDone }: SplashProps) {
   const [pct, setPct] = useState(0);
   const [waving, setWaving] = useState(false);
   const [enable3D, setEnable3D] = useState(false);
+  const dialogRef=useRef<HTMLDivElement>(null);
+  const skipRef=useRef<HTMLButtonElement>(null);
+  useEffect(()=>{skipRef.current?.focus();},[]);
 
   useEffect(() => {
     const waveTimer = window.setTimeout(() => setWaving(true), 650);
@@ -36,10 +39,21 @@ export function Splash({ onDone }: SplashProps) {
       style={{
         background: 'radial-gradient(ellipse at 50% 40%, rgba(56,189,248,0.08), transparent 60%), #F6F9FF',
       }}
-      role="region"
+      ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
       aria-label="Portfolio welcome animation"
+      onKeyDown={(event)=>{
+        if(event.key==='Escape'){event.preventDefault();onDone();}
+        if(event.key==='Tab'){
+          const buttons=Array.from(dialogRef.current?.querySelectorAll<HTMLButtonElement>('button:not([disabled])')??[]);
+          const first=buttons[0],last=buttons[buttons.length-1];
+          if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}
+          else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}
+        }
+      }}
     >
-      <button type="button" onClick={onDone} className="absolute right-6 top-6 z-10 rounded-lg border border-blue-100 bg-white/90 px-4 py-2 text-xs font-bold text-brand-blue hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-blue sm:right-10 sm:top-10">
+      <button ref={skipRef} type="button" onClick={onDone} className="absolute right-6 top-6 z-10 rounded-lg border border-blue-100 bg-white/90 px-4 py-2 text-xs font-bold text-brand-blue hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-blue sm:right-10 sm:top-10">
         Skip intro →
       </button>
       {/* Robot */}
