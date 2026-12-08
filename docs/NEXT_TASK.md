@@ -28,3 +28,10 @@ Independent CAN FD reference trace conformance, complete CAN physical/fault mode
 - Added Classical ISO-TP segmentation/reassembly, CANopen SDO read request, J1939 PGN decoding, UDS read DID example, Intel DBC decoding, Ethernet II FCS and TCP handshake experiments; six further tests. Each is a documented teaching subset, not complete protocol certification.
 - Added private offline STEP/STL → GLB conversion utility and export guide. No native SolidWorks conversion executed; calibrated manifest and approved source exports remain necessary.
 - Existing run 47884171342 passed type-check, build, tests and initial browser coverage on commit 6062835. New full-page smoke and latest tests need actual CI results. No production deployment or Meshy expenditure.
+
+## Consolidated performance release (V9.5)
+- PR #10 merged and deployed; 90 deterministic tests and all eight desktop/mobile project checks passed (48110031895). Warm mobile runs had no frames above 50 ms; desktop retained intermittent slow frames.
+- PR #11 merged during the current session at 0642066eb7d24caebe908074b3622a37d62aa902. Its type-check, deterministic tests and build passed; browser validation run 48112060930 must be checked separately.
+- Subsequent changes on the same feature branch: lightweight default greeting (optional original 3D greeting), session-only intro, build-time WebP derivatives for two large decorative PNGs, hidden-tab clock suspension for navigation/control/Morphobot/PickBot/other project and protocol simulations, and memoization of packet and PID calculations. Fixed simulation steps are retained; no original CAD file was modified. No Meshy usage.
+- New browser checks cover startup without GLB download, session-only greeting, WebP decoding, hidden-tab simulation pause, manual quality selection and existing full-project smoke suite. New CI must pass on the exact head before treating this as release-qualified.
+- Pending external verification: physical-device FPS/heap profiling, original private SolidWorks export and calibration, independent CAN FD reference traces, broader protocol certification. Do not claim 100% completion or release without this evidence.
