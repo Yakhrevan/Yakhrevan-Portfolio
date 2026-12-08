@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { SKILLS_DATA } from '../data/portfolioData';
 import { Code2, Cpu, PenTool, Layout, Database, Cloud, Activity, Map } from 'lucide-react';
 
@@ -77,8 +76,8 @@ export function Skills() {
   return (
     <section id="skills" className="py-12 lg:py-24 bg-white relative overflow-hidden">
       {/* Background decorations */}
-      <div className="absolute top-0 right-0 w-[40rem] h-[40rem] bg-brand-sky/5 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-[30rem] h-[30rem] bg-brand-blue/5 rounded-full blur-[100px] pointer-events-none" />
+      <div className="absolute top-0 right-0 w-[40rem] h-[40rem] bg-[radial-gradient(circle,rgba(56,189,248,.07),transparent_70%)] rounded-full pointer-events-none" />
+      <div className="absolute bottom-0 left-0 w-[30rem] h-[30rem] bg-[radial-gradient(circle,rgba(37,99,235,.06),transparent_70%)] rounded-full pointer-events-none" />
       
       <div className="container-x relative z-10 flex flex-col gap-12 items-start xl:flex-row xl:gap-8">
         
@@ -102,7 +101,7 @@ export function Skills() {
                 key={cat}
                 onClick={() => setActiveCategory(cat)}
                 aria-pressed={activeCategory === cat}
-                className={`min-h-11 px-4 py-2 rounded-xl text-sm font-bold transition-all duration-300 ${
+                className={`min-h-11 px-4 py-2 rounded-xl text-sm font-bold transition-colors duration-200 ${
                   activeCategory === cat
                     ? 'bg-brand-blue text-white shadow-md shadow-brand-blue/20'
                     : 'bg-slate-50 text-slate-500 hover:bg-slate-100 border border-slate-200'
@@ -114,18 +113,12 @@ export function Skills() {
           </div>
 
           {/* Skills Grid */}
-          <motion.div layout className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-4 pt-6">
-            <AnimatePresence mode="popLayout">
-              {filteredSkills.map((skill, idx) => {
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-4 pt-6">
+              {filteredSkills.map((skill) => {
                 return (
-                  <motion.div
-                    layout
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.8 }}
-                    transition={{ duration: 0.3, delay: Math.min(idx * 0.02, 0.2) }}
+                  <div
                     key={skill.name}
-                    className="group relative min-h-[132px] overflow-hidden rounded-2xl border border-slate-700/80 bg-[#101827] p-4 flex flex-col items-center justify-center gap-3 shadow-[0_8px_28px_-18px_rgba(15,23,42,0.7)] hover:shadow-[0_18px_45px_-20px_rgba(37,99,235,0.7)] hover:-translate-y-1 hover:border-blue-400/70 hover:bg-[#13213A] transition-all duration-300 cursor-default"
+                    className="group relative min-h-[132px] overflow-hidden rounded-2xl border border-slate-700/80 bg-[#101827] p-4 flex flex-col items-center justify-center gap-3 shadow-sm hover:border-blue-400/70 hover:bg-[#13213A] transition-colors duration-200 cursor-default"
                   >
                     <div className="w-12 h-12 rounded-xl border border-blue-400/20 bg-blue-500/10 flex items-center justify-center group-hover:scale-110 group-hover:bg-blue-500/20 transition-transform duration-300">
                       <SkillIcon name={skill.name} />
@@ -133,24 +126,23 @@ export function Skills() {
                     <span className="text-[13px] font-bold text-slate-100 text-center leading-tight">
                       {skill.name}
                     </span>
-                  </motion.div>
+                  </div>
                 );
               })}
-            </AnimatePresence>
-          </motion.div>
+          </div>
 
         </div>
 
         {/* Right Side: Robot Image */}
         <div className="sticky top-32 mt-4 hidden w-[28rem] flex-col items-center xl:flex">
           <div className="w-full relative z-10">
-            <div className="absolute inset-0 bg-gradient-to-t from-brand-sky/10 to-transparent rounded-full blur-3xl -z-10" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle,rgba(56,189,248,.09),transparent_70%)] rounded-full -z-10" />
             <img 
               src={`${import.meta.env.BASE_URL}brand/robot-skills.png`} 
               alt="Robot working on laptop" 
               loading="lazy"
               decoding="async"
-              className="w-full h-auto object-contain mix-blend-multiply drop-shadow-xl hover:scale-105 transition-transform duration-500"
+              className="w-full h-auto object-contain "
             />
           </div>
         </div>
