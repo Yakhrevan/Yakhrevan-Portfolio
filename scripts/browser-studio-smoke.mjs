@@ -106,6 +106,14 @@ try{
     await page.getByRole('button',{name:'Launch interactive 3D'}).click();
     await page.locator('canvas').first().waitFor({timeout:30000});
     await page.getByText('Loading PickBot model…',{exact:true}).waitFor({state:'hidden',timeout:60000});
+    const quality=page.getByLabel('3D rendering quality',{exact:true});
+    const canvas=page.locator('canvas').first();
+    await quality.selectOption('low');
+    await page.waitForFunction(()=>{const c=document.querySelector('canvas');return c&&c.clientWidth>0&&c.width/c.clientWidth<.9;},null,{timeout:10000});
+    await quality.selectOption('high');
+    await page.waitForFunction(()=>{const c=document.querySelector('canvas');return c&&c.clientWidth>0&&c.width/c.clientWidth>1.35;},null,{timeout:10000});
+    assert.ok(await canvas.count());
+    await quality.selectOption('balanced');
    }
    await page.waitForTimeout(500);
    await page.screenshot({path:'browser-evidence/'+id+'-'+width+'.png'});
@@ -113,6 +121,7 @@ try{
   await page.goto(base+'#lab',{waitUntil:'domcontentloaded'});
   await page.getByRole('button',{name:'Open Robot Lab',exact:true}).click();
   await page.locator('#lab canvas').waitFor({timeout:30000});
+  await page.locator('#lab').getByLabel('3D rendering quality',{exact:true}).selectOption('low');
   await page.getByRole('button',{name:'Close Robot Lab',exact:true}).click();
   await page.locator('#lab canvas').waitFor({state:'detached'});
   await page.close();
