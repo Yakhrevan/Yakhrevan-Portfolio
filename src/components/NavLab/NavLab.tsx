@@ -1,3 +1,4 @@
+import {usePageVisible} from '../../hooks/usePageVisible';
 import { LiveRobotView } from '../EngineeringStudio/LiveRobotView';
 import { useEffect, useMemo, useReducer, useState, type MouseEvent } from 'react';
 import {
@@ -53,18 +54,19 @@ function SmallStat({ label, value, unit, highlight = false }: {
 }
 
 export function NavLab() {
+ const pageVisible=usePageVisible();
   const [state, dispatch] = useReducer(navigationReducer, undefined, () => createInitialState());
   const [view, setView] = useState<'map' | 'world'>('world');
   const [speed, setSpeed] = useState<1 | 5 | 10>(5);
 
   useEffect(() => {
-    if (state.status !== 'navigating') return;
+    if (!pageVisible || state.status !== 'navigating') return;
     const timer = window.setInterval(() => {
       // Each dispatch is a real physics/decision step, never a precomputed animation.
       for (let step = 0; step < speed; step++) dispatch({ type: 'tick' });
     }, STEP_SECONDS * 1000);
     return () => window.clearInterval(timer);
-  }, [state.status, speed]);
+  }, [state.status, speed,pageVisible]);
 
   const scan = useMemo(() => simulateScan(state.robot, state.obstacles), [state.robot, state.obstacles]);
   const remaining = distance(state.robot, state.goal);
