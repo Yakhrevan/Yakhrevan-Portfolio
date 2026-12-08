@@ -10,11 +10,12 @@ import { Experience } from './sections/Experience';
 import { Projects } from './sections/Projects';
 import { Contact } from './sections/Contact';
 import { GitHubRepos } from './sections/GitHubRepos';
-import { ProjectDetail } from './pages/ProjectDetail';
+import { LabDirectory } from './components/EngineeringStudio/LabDirectory';
+const ProjectDetail = lazy(() => import('./pages/ProjectDetail').then(module => ({default:module.ProjectDetail})));
 import { Project } from './types/portfolio';
 import { PROJECTS_DATA } from './data/portfolioData';
 
-const SECTION_IDS = ['home', 'projects', 'about', 'skills', 'experience', 'lab', 'can-lab', 'protocol-lab', 'contact'] as const;
+const SECTION_IDS = ['home', 'projects', 'about', 'skills', 'experience', 'engineering', 'lab', 'can-lab', 'protocol-lab', 'contact'] as const;
 const ProtocolLab = lazy(() => import('./components/ProtocolLab/ProtocolLab').then(module => ({ default: module.ProtocolLab })));
 const CanLab = lazy(() => import('./components/CanLab/CanLab').then((module) => ({ default: module.CanLab })));
 const RobotLab = lazy(() => import('./sections/RobotLab').then((module) => ({ default: module.RobotLab })));
@@ -77,10 +78,11 @@ export default function App() {
         )}
       </AnimatePresence>
       {selectedProject && (
-        <ProjectDetail project={selectedProject} onBack={closeProject} />
+        <Suspense fallback={<main className="container-x py-24" role="status">Loading project details…</main>}><ProjectDetail key={selectedProject.id} project={selectedProject} onBack={closeProject} /></Suspense>
       )}
       {!selectedProject && (
         <>
+          <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-2 focus:z-[110] focus:rounded focus:bg-white focus:px-4 focus:py-3 focus:text-brand-navy">Skip to main content</a>
           <Navbar />
           {showCompanion && (
             <Suspense fallback={null}>
@@ -88,13 +90,14 @@ export default function App() {
             </Suspense>
           )}
           <button type="button" aria-pressed={showCompanion} className="fixed bottom-3 right-3 z-40 rounded-full border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-brand-navy shadow-sm" onClick={()=>setShowCompanion(v=>!v)}>{showCompanion?'Hide companion':'Show companion'}</button>
-          <main>
+          <main id="main-content" tabIndex={-1}>
             <Hero />
             <Projects onProjectClick={openProject} />
             <About />
             <Skills />
             <Experience />
             <GitHubRepos />
+            <LabDirectory />
             <DeferredSection
               id="lab"
               placeholder={<section className="min-h-[480px] bg-brand-navy px-6 py-20 text-center text-white"><p className="font-mono text-xs uppercase tracking-widest text-brand-sky">Interactive 3D lab</p><p className="mt-4 text-2xl font-extrabold">Robot lab loads as you explore</p></section>}
