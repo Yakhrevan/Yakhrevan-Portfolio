@@ -27,8 +27,8 @@ export function Contact() {
   return (
     <section id="contact" className="py-12 lg:py-24 bg-brand-bg relative overflow-hidden">
       {/* Background elements */}
-      <div className="absolute top-1/4 left-0 w-96 h-96 bg-brand-sky/8 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 right-0 w-80 h-80 bg-brand-blue/6 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-1/4 left-0 w-96 h-96 bg-[radial-gradient(circle,rgba(56,189,248,.08),transparent_70%)] rounded-full pointer-events-none" />
+      <div className="absolute bottom-0 right-0 w-80 h-80 bg-[radial-gradient(circle,rgba(37,99,235,.06),transparent_70%)] rounded-full pointer-events-none" />
 
       <div className="container-x relative z-10">
         <div className="grid lg:grid-cols-12 gap-10 lg:gap-16 items-start">
@@ -61,7 +61,7 @@ export function Contact() {
                   href={href}
                   target="_blank"
                   rel="noreferrer"
-                  className="card p-4 flex gap-4 items-center hover:shadow-card-hover hover:-translate-y-1 hover:border-brand-sky/40 bg-white/60 backdrop-blur-sm transition-all duration-300 group"
+                  className="card p-4 flex gap-4 items-center hover:shadow-card-hover hover:-translate-y-1 hover:border-brand-sky/40 bg-white transition-all duration-300 group"
                 >
                   <div className="p-3 rounded-2xl bg-brand-sky-light text-brand-blue group-hover:bg-brand-blue group-hover:text-white group-hover:shadow-glow-blue/20 transition-all duration-300">
                     <Icon className="w-5 h-5" />
@@ -85,7 +85,7 @@ export function Contact() {
             className="lg:col-span-7 relative"
           >
             {/* Form Card */}
-            <div className="bg-white/80 backdrop-blur-xl p-6 sm:p-10 rounded-[2rem] shadow-2xl shadow-brand-blue/5 border border-white relative z-10">
+            <div className="bg-white p-6 sm:p-10 rounded-[2rem] shadow-2xl shadow-brand-blue/5 border border-white relative z-10">
               
               <div className="mb-8">
                 <h3 className="text-2xl font-extrabold text-brand-navy">Send me a message</h3>
@@ -149,7 +149,7 @@ export function Contact() {
               loading="lazy"
               decoding="async"
               aria-hidden="true"
-              className="absolute -top-14 -right-4 w-28 sm:w-36 z-20 hidden md:block drop-shadow-lg pointer-events-none"
+              className="absolute -top-14 -right-4 w-28 sm:w-36 z-20 hidden md:block pointer-events-none"
             />
           </motion.div>
         </div>
