@@ -23,7 +23,7 @@ export function ProjectDetail({ project, onBack }: ProjectDetailProps) {
 
   // Scroll to top when opening this page
   useEffect(() => {
-    window.scrollTo(0, 0);
+    window.scrollTo({top:0,behavior:'instant'});
     const previousTitle = document.title;
     document.title = `${project.title} | Yakhrevan — Robotics Portfolio`;
     return () => { document.title = previousTitle; };
@@ -45,10 +45,10 @@ export function ProjectDetail({ project, onBack }: ProjectDetailProps) {
     <div className="min-h-screen bg-white relative selection:bg-brand-blue/20">
       {/* Background ambient */}
       <div className="absolute top-0 inset-x-0 h-[50vh] bg-gradient-to-b from-brand-sky-light/50 to-transparent pointer-events-none" />
-      <div className="absolute top-20 right-20 w-96 h-96 bg-brand-blue/5 rounded-full blur-[100px] pointer-events-none" />
+      <div className="absolute top-20 right-20 w-96 h-96 bg-[radial-gradient(circle,rgba(37,99,235,.06),transparent_70%)] rounded-full pointer-events-none" />
 
       {/* Navbar/Header area */}
-      <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-100">
+      <header className="sticky top-0 z-50 bg-white border-b border-slate-100">
         <div className="container-x h-20 flex items-center justify-between">
           <button
             onClick={onBack}
