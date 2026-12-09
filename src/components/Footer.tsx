@@ -6,7 +6,10 @@ const NAV_LINKS = [
   { id: 'projects', label: 'Projects' },
   { id: 'about', label: 'About' },
   { id: 'skills', label: 'Skills' },
+  { id: 'engineering', label: 'Engineering' },
   { id: 'lab', label: 'Robot Lab' },
+  { id: 'can-lab', label: 'CAN Lab' },
+  { id: 'protocol-lab', label: 'Protocols' },
   { id: 'contact', label: 'Contact' },
 ];
 
@@ -50,7 +53,7 @@ export function Footer() {
         <div className="md:col-span-3 lg:col-span-4 flex md:justify-center">
           <div>
             <h4 className="font-bold mb-5 text-sm tracking-wide text-white uppercase">Quick Links</h4>
-            <ul className="grid grid-cols-2 gap-x-20 gap-y-5 text-sm text-slate-400">
+            <ul className="grid grid-cols-2 gap-x-6 gap-y-4 text-sm text-slate-400">
               {NAV_LINKS.map(({ id, label }) => (
                 <li key={id}>
                   <a
@@ -76,7 +79,7 @@ export function Footer() {
       </div>
 
       {/* Copyright */}
-      <div className="border-t border-white/5 py-6 mt-4 text-center text-xs text-slate-500 font-medium tracking-wide">
+      <div className="border-t border-white/5 py-6 mt-4 text-center text-xs text-slate-400 font-medium tracking-wide">
         © {new Date().getFullYear()} Yakhrevan. All rights reserved.
       </div>
     </footer>

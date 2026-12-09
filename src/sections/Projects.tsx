@@ -45,14 +45,14 @@ export function Projects({ onProjectClick }: ProjectsProps) {
           <div className="max-w-3xl">
             <h2 className="text-3xl font-extrabold tracking-[-.035em] text-brand-navy sm:text-[2.6rem]">Selected Projects</h2>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-brand-slate">
-              Three featured engineering projects with real, inspectable logic. Explore live browser demos, case studies and public source.
+              Eight engineering projects. Start with the three featured, evidence-backed simulations, or explore the remaining project laboratories.
             </p>
             <p className="mt-1 text-xs text-brand-slate">Software simulation-tested · Hardware unverified · AI-assisted portfolio implementations</p>
           </div>
           <div className="flex w-fit shrink-0 items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3">
             <CheckCircle2 className="h-5 w-5 text-brand-blue" aria-hidden="true" />
             <div>
-              <p className="text-sm font-extrabold text-brand-navy">27 deterministic tests</p>
+              <p className="text-sm font-extrabold text-brand-navy">27 featured-demo tests</p>
               <p className="text-[11px] text-brand-slate">8 PickBot · 10 Navigation · 9 Control</p>
             </div>
           </div>
@@ -97,6 +97,7 @@ export function Projects({ onProjectClick }: ProjectsProps) {
                   <div className="mt-auto pt-5">
                     <button
                       type="button"
+                      id={`open-project-${project.id}`}
                       onClick={() => onProjectClick?.(project)}
                       className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-brand-blue px-4 py-2 text-[13px] font-bold text-white transition-colors hover:bg-brand-blue-dark"
                     >
@@ -136,7 +137,7 @@ export function Projects({ onProjectClick }: ProjectsProps) {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <h3 className="text-2xl font-extrabold text-brand-navy">More Projects</h3>
-              <p className="mt-1 text-xs text-brand-slate">Additional engineering explorations: five projects from my original portfolio.</p>
+              <p className="mt-1 text-xs text-brand-slate">Five additional projects with dedicated interactive engineering laboratories.</p>
             </div>
             <p className="max-w-xl text-xs leading-relaxed text-brand-slate">Project descriptions below reflect the published portfolio; verification and supporting evidence vary by project.</p>
           </div>
@@ -169,7 +170,7 @@ export function Projects({ onProjectClick }: ProjectsProps) {
                       <span key={tag} className="rounded-lg bg-brand-sky-light px-2.5 py-1 text-[11px] font-bold text-brand-blue">{tag}</span>
                     ))}
                   </div>
-                  <button type="button" onClick={() => onProjectClick?.(project)} className="mt-auto inline-flex min-h-11 items-center gap-2 self-start pt-5 text-sm font-bold text-brand-blue hover:gap-3 hover:underline focus-visible:rounded">
+                  <button type="button" id={`open-project-${project.id}`} onClick={() => onProjectClick?.(project)} className="mt-auto inline-flex min-h-11 items-center gap-2 self-start pt-5 text-sm font-bold text-brand-blue hover:gap-3 hover:underline focus-visible:rounded">
                     View Project <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>

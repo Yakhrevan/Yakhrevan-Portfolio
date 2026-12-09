@@ -8,11 +8,15 @@ export const NAV_ITEMS = [
   { id: 'about', label: 'About' },
   { id: 'skills', label: 'Skills' },
   { id: 'experience', label: 'Experience' },
+  { id: 'engineering', label: 'Engineering' },
   { id: 'lab', label: 'Robot Lab' },
   { id: 'can-lab', label: 'CAN Lab' },
   { id: 'protocol-lab', label: 'Protocols' },
   { id: 'contact', label: 'Contact' },
 ] as const;
+
+const LAB_IDS = new Set<string>(['lab','can-lab','protocol-lab']);
+const PRIMARY_NAV = NAV_ITEMS.filter(item=>!LAB_IDS.has(item.id));
 
 export function Navbar() {
   const [active, setActive] = useState<string>('home');
@@ -89,21 +93,21 @@ export function Navbar() {
         </a>
 
         {/* Desktop Nav */}
-        <nav className="hidden items-center gap-1 2xl:flex" aria-label="Main navigation">
-          {NAV_ITEMS.map(({ id, label }) => (
+        <nav className="hidden items-center gap-1 xl:flex" aria-label="Main navigation">
+          {PRIMARY_NAV.map(({ id, label }) => (
             <a
               key={id}
               href={`#${id}`}
               onClick={(e) => { e.preventDefault(); handleNavClick(id); }}
-              aria-current={active === id ? 'location' : undefined}
+              aria-current={active === id ? 'location' : id === 'engineering' && LAB_IDS.has(active) ? 'location' : undefined}
               className={`relative px-2.5 py-2 text-[13px] font-semibold rounded-lg transition-colors duration-200 ${
-                active === id
+                (active === id || (id === 'engineering' && LAB_IDS.has(active)))
                   ? 'text-brand-blue'
                   : 'text-brand-navy/70 hover:text-brand-blue hover:bg-brand-bg'
               }`}
             >
               {label}
-              {active === id && (
+              {(active === id || (id === 'engineering' && LAB_IDS.has(active))) && (
                 <span
                   className="absolute bottom-0.5 left-3.5 right-3.5 h-0.5 bg-brand-blue rounded-full"
                 />
@@ -117,13 +121,13 @@ export function Navbar() {
           <a
             href="#contact"
             onClick={(e) => { e.preventDefault(); handleNavClick('contact'); }}
-            className="btn-primary !hidden !px-5 !py-2 !text-xs 2xl:!inline-flex"
+            className="btn-primary !hidden !px-5 !py-2 !text-xs xl:!inline-flex"
           >
             Let's Connect
           </a>
           <button
             ref={menuButtonRef}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-slate-100 2xl:hidden"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-slate-100 xl:hidden"
             onClick={() => setOpen(!open)}
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
@@ -143,7 +147,7 @@ export function Navbar() {
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.3, ease: 'easeInOut' }}
             id="mobile-navigation"
-            className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-slate-100 bg-white shadow-lift 2xl:hidden"
+            className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-slate-100 bg-white shadow-lift xl:hidden"
           >
             <nav className="flex flex-col gap-1 px-5 py-4" aria-label="Mobile navigation">
               {NAV_ITEMS.map(({ id, label }) => (

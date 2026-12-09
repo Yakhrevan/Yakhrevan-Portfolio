@@ -268,7 +268,7 @@ export function PickBotStudio() {
       </div>
 
       <div className="grid lg:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="relative min-h-[340px] overflow-hidden bg-[#101d2b] sm:min-h-[500px] lg:h-[690px]">
+        <div className="relative h-[340px] overflow-hidden bg-[#101d2b] sm:h-[500px] lg:h-[690px]">
           {enabled ? (
             <ViewerErrorBoundary>
               <Suspense fallback={<div className="flex min-h-[340px] items-center justify-center text-sm font-semibold text-white/80">Preparing interactive viewer…</div>}>

@@ -15,15 +15,17 @@ const EngineeringCaseStudy = lazy(() => import('../components/CaseStudy/Engineer
 
 interface ProjectDetailProps {
   project: Project;
-  onBack: () => void;
+  onBack: (section?:string) => void;
 }
 
 export function ProjectDetail({ project, onBack }: ProjectDetailProps) {
   const [shareStatus, setShareStatus] = useState<'idle' | 'copied' | 'error'>('idle');
+  const hasEvidence = ['pickbot','navigation-lab','robot-control-center'].includes(project.id);
 
   // Scroll to top when opening this page
   useEffect(() => {
     window.scrollTo({top:0,behavior:'instant'});
+    document.getElementById('project-heading')?.focus({preventScroll:true});
     const previousTitle = document.title;
     document.title = `${project.title} | Yakhrevan — Robotics Portfolio`;
     return () => { document.title = previousTitle; };
@@ -49,18 +51,18 @@ export function ProjectDetail({ project, onBack }: ProjectDetailProps) {
 
       {/* Navbar/Header area */}
       <header className="sticky top-0 z-50 bg-white border-b border-slate-100">
-        <div className="container-x h-20 flex items-center justify-between">
+        <div className="container-x min-h-16 flex flex-wrap items-center justify-between gap-2 py-2">
           <button
-            onClick={onBack}
+            onClick={()=>onBack()}
             className="group flex items-center gap-2 px-4 py-2 rounded-full bg-slate-50 hover:bg-brand-blue hover:text-white transition-all duration-300 text-brand-slate font-medium text-sm shadow-sm"
           >
             <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
             Back to Portfolio
           </button>
-          {(project.id === 'pickbot' || project.id === 'navigation-lab' || project.id === 'robot-control-center') && (
+          {(
             <button type="button" onClick={copyProjectLink} className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-brand-blue transition-colors hover:border-brand-blue sm:px-4 sm:text-sm" aria-live="polite">
               {shareStatus === 'copied' ? <Check className="h-4 w-4" aria-hidden="true" /> : <Share2 className="h-4 w-4" aria-hidden="true" />}
-              {shareStatus === 'copied' ? 'Link copied' : shareStatus === 'error' ? 'Copy unavailable' : project.id === 'pickbot' ? 'Share PickBot' : project.id === 'navigation-lab' ? 'Share P6 Lab' : 'Share Control Center'}
+              {shareStatus === 'copied' ? 'Link copied' : shareStatus === 'error' ? 'Copy unavailable' : project.id === 'pickbot' ? 'Share PickBot' : project.id === 'navigation-lab' ? 'Share P6 Lab' : project.id === 'robot-control-center' ? 'Share Control Center' : 'Share project'}
             </button>
           )}
         </div>
@@ -86,7 +88,7 @@ export function ProjectDetail({ project, onBack }: ProjectDetailProps) {
               )}
             </div>
 
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-brand-navy tracking-tight leading-tight">
+            <h1 id="project-heading" tabIndex={-1} className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold text-brand-navy tracking-tight leading-tight">
               {project.title}
             </h1>
             <p className="text-xl md:text-2xl text-brand-slate font-medium leading-relaxed">
@@ -124,6 +126,8 @@ export function ProjectDetail({ project, onBack }: ProjectDetailProps) {
             </div>
           </motion.div>
 
+          <nav aria-label="Project sections" className="mt-8 flex flex-wrap gap-x-5 gap-y-2 border-y border-slate-200 py-3 text-sm font-bold text-brand-blue"><a className="py-2 hover:underline" href="#project-overview">Overview</a><a className="py-2 hover:underline" href="#project-lab">Interactive laboratory</a>{hasEvidence&&<a className="py-2 hover:underline" href="#engineering-case-study">Test evidence</a>}</nav>
+          <div id="project-lab" className="scroll-mt-24" tabIndex={-1}>
           {/* PickBot has a dedicated interactive 3D viewer; other projects retain their images. */}
           {project.id === 'pickbot' ? <Suspense fallback={<div className="mt-16 rounded-3xl border border-slate-200 bg-slate-50 p-12 text-center text-sm text-brand-slate">Preparing PickBot studio…</div>}><PickBotStudio /></Suspense> : project.id === 'navigation-lab' ? <Suspense fallback={<div className="mt-16 rounded-3xl border border-slate-200 bg-slate-50 p-12 text-center text-sm text-brand-slate">Initializing Navigation Lab…</div>}><NavLab /></Suspense> : project.id === 'robot-control-center' ? <Suspense fallback={<div className="mt-16 rounded-3xl border border-slate-200 bg-slate-50 p-12 text-center text-sm text-brand-slate">Starting Robot Control Center…</div>}><ControlCenter /></Suspense> : <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
@@ -134,7 +138,7 @@ export function ProjectDetail({ project, onBack }: ProjectDetailProps) {
             <img
               src={project.image}
               alt={project.title}
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+              className="w-full h-full object-contain" decoding="async"
               onError={(e) => {
                 e.currentTarget.onerror = null;
                 e.currentTarget.src = `${import.meta.env.BASE_URL}projects/morphobot.svg`;
@@ -155,8 +159,10 @@ export function ProjectDetail({ project, onBack }: ProjectDetailProps) {
             {project.id === 'smart-irrigation' && <IrrigationStudio />}
           </Suspense>
 
+          </div>
+          <div className="mt-5 border-l-2 border-brand-blue bg-slate-50 px-4 py-3 text-sm leading-relaxed text-brand-slate"><strong className="text-brand-navy">Simulation scope.</strong> Interactive experiments execute locally in your browser; they do not connect to physical robots. Project descriptions and measured hardware results, where available, are separate from the virtual demonstrations.</div>
           {/* Content Grid */}
-          <div className="mt-16 grid lg:grid-cols-3 gap-12">
+          <div id="project-overview" tabIndex={-1} className="mt-12 grid scroll-mt-24 lg:grid-cols-3 gap-10">
             <div className="lg:col-span-2 space-y-12">
               {/* Overview */}
               <motion.section
@@ -253,7 +259,7 @@ export function ProjectDetail({ project, onBack }: ProjectDetailProps) {
       {/* Footer minimal for project page */}
       <footer className="border-t border-slate-100 py-8 bg-slate-50 mt-12 text-center">
         <p className="text-sm text-brand-slate font-medium">
-          Ready to build something amazing together? <a href="#contact" onClick={(e) => { e.preventDefault(); onBack(); setTimeout(() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' }), 100); }} className="text-brand-blue hover:underline">Let's talk</a>.
+          Ready to build something amazing together? <a href="#contact" onClick={(e) => { e.preventDefault(); onBack('contact'); }} className="text-brand-blue hover:underline">Let's talk</a>.
         </p>
       </footer>
     </div>

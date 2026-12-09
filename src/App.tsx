@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
@@ -10,11 +10,13 @@ import { Experience } from './sections/Experience';
 import { Projects } from './sections/Projects';
 import { Contact } from './sections/Contact';
 import { GitHubRepos } from './sections/GitHubRepos';
-import { ProjectDetail } from './pages/ProjectDetail';
-import { Project } from './types/portfolio';
+import { LabDirectory } from './components/EngineeringStudio/LabDirectory';
+import type { Project } from './types/portfolio';
 import { PROJECTS_DATA } from './data/portfolioData';
 
-const SECTION_IDS = ['home', 'projects', 'about', 'skills', 'experience', 'lab', 'can-lab', 'protocol-lab', 'contact'] as const;
+const ProjectDetail = lazy(() => import('./pages/ProjectDetail').then(module => ({default:module.ProjectDetail})));
+
+const SECTION_IDS = ['home', 'projects', 'about', 'skills', 'experience', 'engineering', 'lab', 'can-lab', 'protocol-lab', 'contact'] as const;
 const ProtocolLab = lazy(() => import('./components/ProtocolLab/ProtocolLab').then(module => ({ default: module.ProtocolLab })));
 const CanLab = lazy(() => import('./components/CanLab/CanLab').then((module) => ({ default: module.CanLab })));
 const RobotLab = lazy(() => import('./sections/RobotLab').then((module) => ({ default: module.RobotLab })));
@@ -31,6 +33,7 @@ function projectFromUrl(): Project | null {
 
 export default function App() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(projectFromUrl);
+  const returnTarget = useRef<{section:string;projectId?:string}|null>(null);
   const [showCompanion, setShowCompanion] = useState(false);
   const [showIntro, setShowIntro] = useState(() =>
     !introAlreadySeen() &&
@@ -44,7 +47,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const handleBackForward = () => setSelectedProject(projectFromUrl());
+    const handleBackForward = () => {const next=projectFromUrl();if(!next)returnTarget.current={section:window.location.hash.slice(1)||'projects'};setSelectedProject(next);};
     window.addEventListener('popstate', handleBackForward);
     return () => window.removeEventListener('popstate', handleBackForward);
   }, []);
@@ -58,13 +61,22 @@ export default function App() {
     setSelectedProject(project);
   };
 
-  const closeProject = () => {
+  useEffect(()=>{
+    if(selectedProject||!returnTarget.current)return;
+    const target=returnTarget.current;returnTarget.current=null;
+    const frame=requestAnimationFrame(()=>{
+      const el=document.getElementById(target.projectId?'open-project-'+target.projectId:target.section)??document.getElementById(target.section);
+      if(el){if(!el.hasAttribute('tabindex')&&el.tagName!=='BUTTON'&&el.tagName!=='A')el.setAttribute('tabindex','-1');el.focus({preventScroll:true});el.scrollIntoView({behavior:'instant',block:'start'});}
+    });return()=>cancelAnimationFrame(frame);
+  },[selectedProject]);
+  const closeProject = (section='projects') => {
     const url = new URL(window.location.href);
     url.searchParams.delete('project');
-    url.hash = 'projects';
+    url.hash = section;
+    returnTarget.current={section,projectId:section==='projects'?selectedProject?.id:undefined};
     window.history.pushState({}, '', url);
     setSelectedProject(null);
-    requestAnimationFrame(() => document.getElementById('projects')?.scrollIntoView({behavior:'instant'}));
+
   };
 
   return (
@@ -77,10 +89,11 @@ export default function App() {
         )}
       </AnimatePresence>
       {selectedProject && (
-        <ProjectDetail project={selectedProject} onBack={closeProject} />
+        <Suspense fallback={<main className="container-x py-24" role="status">Loading project details…</main>}><ProjectDetail key={selectedProject.id} project={selectedProject} onBack={closeProject} /></Suspense>
       )}
       {!selectedProject && (
         <>
+          <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-2 focus:z-[110] focus:rounded focus:bg-white focus:px-4 focus:py-3 focus:text-brand-navy">Skip to main content</a>
           <Navbar />
           {showCompanion && (
             <Suspense fallback={null}>
@@ -88,13 +101,14 @@ export default function App() {
             </Suspense>
           )}
           <button type="button" aria-pressed={showCompanion} className="fixed bottom-3 right-3 z-40 rounded-full border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-brand-navy shadow-sm" onClick={()=>setShowCompanion(v=>!v)}>{showCompanion?'Hide companion':'Show companion'}</button>
-          <main>
+          <main id="main-content" tabIndex={-1}>
             <Hero />
             <Projects onProjectClick={openProject} />
             <About />
             <Skills />
             <Experience />
             <GitHubRepos />
+            <LabDirectory />
             <DeferredSection
               id="lab"
               placeholder={<section className="min-h-[480px] bg-brand-navy px-6 py-20 text-center text-white"><p className="font-mono text-xs uppercase tracking-widest text-brand-sky">Interactive 3D lab</p><p className="mt-4 text-2xl font-extrabold">Robot lab loads as you explore</p></section>}

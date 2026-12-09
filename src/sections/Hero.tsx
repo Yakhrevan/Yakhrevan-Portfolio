@@ -45,6 +45,7 @@ export function Hero() {
             <a href={`${import.meta.env.BASE_URL}Yakhrevan_S_Resume.pdf`} download="Yakhrevan_S_Resume.pdf" className="btn-ghost w-full justify-center sm:w-auto">
               <Download className="h-4 w-4" aria-hidden="true" /> Download CV
             </a>
+            <a href="#engineering" className="inline-flex min-h-11 items-center gap-1.5 px-3 py-3 text-sm font-bold text-brand-navy hover:text-brand-blue">Engineering labs <ArrowUpRight className="h-4 w-4" aria-hidden="true" /></a>
             <a href={`mailto:${P.socials.email}`} className="inline-flex items-center gap-1.5 px-3 py-3 text-sm font-bold text-brand-navy hover:text-brand-blue">
               Contact <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </a>
@@ -61,7 +62,7 @@ export function Hero() {
           </div>
           <details className="mt-3 max-w-2xl text-xs leading-relaxed text-brand-slate">
             <summary className="w-fit cursor-pointer font-semibold text-brand-blue hover:underline">About my engineering demos</summary>
-            <p className="mt-2">I build robotics systems you can explore and test. I work across mechanical design, embedded control and autonomous software. Explore three independent, interactive engineering demos with public source, case studies and clearly stated simulation limits.</p>
+            <p className="mt-2">I build robotics systems you can explore and test. I work across mechanical design, embedded control and autonomous software. Explore eight project pages with interactive engineering experiments, case studies where available, and clearly stated simulation limits.</p>
             <div className="mt-3 flex flex-wrap gap-2" aria-label="Engineering focus areas">
               {CAPABILITIES.map((capability) => (
                 <span key={capability} className="rounded-md border border-brand-blue/10 bg-white/80 px-2.5 py-1.5 text-[11px] font-semibold text-brand-navy/70">

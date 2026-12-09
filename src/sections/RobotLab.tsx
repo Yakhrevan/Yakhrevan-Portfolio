@@ -1,4 +1,4 @@
-import { AdaptiveFrameMonitor, QualitySelector, useRenderBudget } from '../components/EngineeringStudio/RenderQuality';
+import { ApplyRenderQuality, AdaptiveFrameMonitor, QualitySelector, useRenderBudget } from '../components/EngineeringStudio/RenderQuality';
 import { ScrollFriendlyViewport, ScrollFriendlyOrbit } from '../components/ScrollFriendlyViewport';
 import { useViewportActivity } from '../hooks/useViewportActivity';
 import { SafeEnv, Safe3D } from '../components/SafeEnv';
@@ -167,7 +167,8 @@ export function RobotLab() {
               <directionalLight position={[-4, 2, -4]} intensity={0.5} color="#38BDF8" />
               <pointLight position={[0, -1, 1]} intensity={0.3} color="#38BDF8" distance={5} />
 
-              <AdaptiveFrameMonitor active={active} mode={quality.mode} onLevel={quality.onLevel}/>
+              <ApplyRenderQuality dpr={quality.budget.dpr}/>
+      <AdaptiveFrameMonitor active={active} mode={quality.mode} onLevel={quality.onLevel}/>
               <Suspense fallback={<Loading />}>
                 <AnimationDetector onClipsLoaded={onClipsLoaded} />
                 <LabRobot clipName={clip} position={[0, -1, 0]} />

@@ -1,5 +1,5 @@
 import {disposeOwnedScene} from '../EngineeringStudio/disposeOwnedScene';
-import { AdaptiveFrameMonitor, QualitySelector, useRenderBudget } from '../EngineeringStudio/RenderQuality';
+import { ApplyRenderQuality, AdaptiveFrameMonitor, QualitySelector, useRenderBudget } from '../EngineeringStudio/RenderQuality';
 import { ScrollFriendlyViewport, ScrollFriendlyOrbit } from '../ScrollFriendlyViewport';
 import { useViewportActivity } from '../../hooks/useViewportActivity';
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
@@ -49,14 +49,25 @@ function useCompressedModel(): Object3D | null {
     async function loadModel() {
       const response = await fetch(MODEL_URL, { signal: controller.signal });
       if (!response.ok) throw new Error(`PickBot model request failed (${response.status})`);
-      if (!response.body || typeof DecompressionStream === 'undefined') {
-        throw new Error('This browser does not support compressed 3D models.');
-      }
-
       // The full GLB is preserved inside gzip. Decompress in the browser to
       // reduce the download and repository size without changing CAD geometry.
-      const stream = response.body.pipeThrough(new DecompressionStream('gzip'));
-      const buffer = await new Response(stream).arrayBuffer();
+      const downloaded = await response.arrayBuffer();
+      const header = new Uint8Array(downloaded, 0, Math.min(4, downloaded.byteLength));
+      let buffer = downloaded;
+      if (header[0] === 0x1f && header[1] === 0x8b) {
+        if (typeof DecompressionStream === 'undefined') {
+          throw new Error('This browser does not support compressed 3D models.');
+        }
+        // Read the small compressed download to completion before decoding it.
+        // Do not hand a fetch-owned stream to a second Response.
+        const stream = new Blob([downloaded]).stream().pipeThrough(new DecompressionStream('gzip'));
+        buffer = await new Response(stream).arrayBuffer();
+      }
+      // Some hosts use Content-Encoding: gzip; fetch has already decoded those
+      // responses. In either case hand GLTFLoader the intact GLB bytes.
+      if (buffer.byteLength < 12 || new DataView(buffer).getUint32(0, true) !== 0x46546c67) {
+        throw new Error('PickBot model response is not a GLB.');
+      }
       const loader = new GLTFLoader();
       const parsed = await new Promise<GLTF>((resolve, reject) => {
         loader.parse(buffer, '', resolve, reject);
@@ -87,8 +98,9 @@ interface AssemblyProps {
   drivePose?: DrivePose;
 }
 
-function RobotAssembly(props: AssemblyProps) {
+function RobotAssembly({ onModelReady, ...props }: AssemblyProps & { onModelReady: (ready: boolean) => void }) {
   const original = useCompressedModel();
+  useEffect(() => { onModelReady(Boolean(original)); }, [original, onModelReady]);
   if (!original) {
     return <Html center><div className="whitespace-nowrap rounded-full bg-brand-navy/90 px-4 py-2 text-sm font-semibold text-white shadow-lg">Loading PickBot model…</div></Html>;
   }
@@ -275,8 +287,9 @@ function LoadedRobot({ original, controls, driveMode, payloadState, ikTarget, dr
 export default function PickBotCanvas(props: AssemblyProps) {
   const {ref,active}=useViewportActivity<HTMLDivElement>();
   const quality=useRenderBudget();
+  const [modelReady, setModelReady] = useState(false);
   return (
-    <div ref={ref} className="relative h-full w-full"><ScrollFriendlyViewport><Canvas frameloop={active?'always':'never'}
+    <div ref={ref} data-pickbot-viewer aria-busy={!modelReady} className="relative h-full w-full"><ScrollFriendlyViewport><Canvas frameloop={active?'always':'never'}
       shadows={quality.budget.shadows}
       dpr={quality.budget.dpr}
       camera={{ position: [1.25, 0.98, 1.33], fov: 38, near: 0.01, far: 15 }}
@@ -295,9 +308,10 @@ export default function PickBotCanvas(props: AssemblyProps) {
       </mesh>
       <gridHelper args={[2, 20, '#476078', '#24384d']} position={[0, -0.007, 0]} />
       {quality.budget.contact && <ContactShadows position={[0, -0.006, 0]} opacity={0.28} scale={2} blur={2.5} far={1.4} resolution={128} />}
+      <ApplyRenderQuality dpr={quality.budget.dpr}/>
       <AdaptiveFrameMonitor active={active} mode={quality.mode} onLevel={quality.onLevel}/>
       <Suspense fallback={<Html center><div className="whitespace-nowrap rounded-full bg-brand-navy/90 px-4 py-2 text-sm font-semibold text-white shadow-lg">Loading PickBot model…</div></Html>}>
-        <RobotAssembly {...props} />
+        <RobotAssembly {...props} onModelReady={setModelReady} />
       </Suspense>
       <ScrollFriendlyOrbit
         makeDefault
