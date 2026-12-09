@@ -2,7 +2,7 @@ import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 const base=process.env.PORTFOLIO_URL || 'http://127.0.0.1:4173/';
-const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const browser=await chromium.launch({headless:true,executablePath:process.env.PORTFOLIO_CHROMIUM_EXECUTABLE,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 await mkdir('browser-evidence',{recursive:true});
 const errors=[];
 try{
@@ -154,20 +154,41 @@ try{
     const open=page.getByRole('button',{name:'Open live articulated 3D view'});await open.waitFor({timeout:30000});await open.click();
     const live=page.locator('canvas').last();await live.waitFor({timeout:30000});await live.scrollIntoViewIfNeeded();
    }else{
-    const title=page.locator('#pickbot-interactive-title');await title.waitFor({timeout:30000});await title.scrollIntoViewIfNeeded();
-    await page.getByRole('button',{name:'Launch interactive 3D'}).click();
-    await page.locator('canvas').first().waitFor({timeout:30000});
-    await page.getByText('Loading PickBot model…',{exact:true}).waitFor({state:'hidden',timeout:60000});
-    const quality=page.getByLabel('3D rendering quality',{exact:true});
-    const canvas=page.locator('canvas').first();
-    await quality.selectOption('low');
-    await page.waitForFunction(()=>{const c=document.querySelector('canvas');return c&&c.clientWidth>0&&Math.abs(c.width/c.clientWidth-.75)<.08;},null,{timeout:20000});
-    console.log('PICKBOT_DPR_LOW '+await canvas.evaluate(c=>c.width/c.clientWidth));
-    await quality.selectOption('high');
-    await page.waitForFunction(()=>{const c=document.querySelector('canvas');return c&&c.clientWidth>0&&Math.abs(c.width/c.clientWidth-1.5)<.08;},null,{timeout:20000});
-    console.log('PICKBOT_DPR_HIGH '+await canvas.evaluate(c=>c.width/c.clientWidth));
-    assert.ok(await canvas.count());
-    await quality.selectOption('balanced');
+    const studio=page.getByRole('region',{name:'Target. Grasp. Drive. Simulate.',exact:true});
+    const launch=studio.getByRole('button',{name:'Launch interactive 3D',exact:true});
+    const quality=studio.getByLabel('3D rendering quality',{exact:true});
+    const viewer=studio.locator('[data-pickbot-viewer]');
+    const canvas=viewer.locator('canvas');
+    const messages=[];
+    const capture=message=>{if(['warning','error'].includes(message.type()))messages.push(message.text());};
+    page.on('console',capture);
+    try{
+     await launch.click({timeout:30000});
+     await canvas.waitFor({state:'visible',timeout:30000});
+     await studio.locator('[data-pickbot-viewer][aria-busy="false"]').waitFor({timeout:60000});
+     await canvas.scrollIntoViewIfNeeded();
+     for(const [mode,dpr] of [['low',.75],['high',1.5],['balanced',1]]){
+      await quality.selectOption(mode,{timeout:10000});
+      const measured=await page.waitForFunction(({dpr,mode})=>{
+       const section=document.getElementById('pickbot-interactive-title')?.closest('section');
+       const c=section?.querySelector('[data-pickbot-viewer][aria-busy="false"] canvas');
+       const q=section?.querySelector('select[aria-label="3D rendering quality"]');
+       if(!c?.isConnected||q?.value!==mode)return false;
+       const {clientWidth:w,clientHeight:h,width:bufferWidth,height:bufferHeight}=c;
+       if(w<=0||h<=0||bufferWidth<=0||bufferHeight<=0)return false;
+       const x=bufferWidth/w,y=bufferHeight/h;
+       return Math.abs(x-dpr)<.08&&Math.abs(y-dpr)<.08 ? {x,y,w,h,bufferWidth,bufferHeight} : false;
+      },{dpr,mode},{timeout:20000});
+      console.log('PICKBOT_FRAMEBUFFER '+JSON.stringify({viewport:width,mode,...await measured.jsonValue()}));
+      await measured.dispose();
+     }
+    }catch(error){
+     await page.screenshot({path:'browser-evidence/pickbot-failure-'+width+'.png'}).catch(()=>{});
+     await writeFile('browser-evidence/pickbot-failure-'+width+'.json',JSON.stringify({
+      viewport:width,error:String(error),console:messages,pageErrors:errors,visibleText:await studio.innerText({timeout:3000}).catch(()=>null),
+     },null,2));
+     throw error;
+    }finally{page.off('console',capture);}
    }
    await page.waitForTimeout(500);
    await page.screenshot({path:'browser-evidence/'+id+'-'+width+'.png'});
