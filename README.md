@@ -277,3 +277,6 @@ Junior Robotics Engineer · Mechatronics · ROS 2 · Embedded Systems
 ---
 
 *Always learning. Always building. Think. Build. Repeat.*
+
+---
+*Maintained by **Yakhrevan Sriramkumar** (**LYRA Technologies**) • Brand System: [LYRA-Brand-System](https://github.com/Yakhrevan/LYRA-Brand-System)*
